@@ -79,3 +79,8 @@ export(racafeEvaluateOutput)
 export(racafeRenderUI)
 export(racafeRenderPlot)
 export(racafeRenderPlotly)
+
+# ---- Cronología ----
+export(racafeTimeline)
+export(racafeTimelineItem)
+export(updateRacafeTimeline)
