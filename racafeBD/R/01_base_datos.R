@@ -308,12 +308,19 @@ ConsultaSistema <- function(
   # Conversion de columnas fecha detectadas por patron en nombre
   cols_fecha <- grep("fec", names(df), ignore.case = TRUE, value = TRUE)
   for (col in cols_fecha) {
-    df[[col]] <- as.Date(df[[col]])
+    valores <- df[[col]]
+    if (is.character(valores) && any(grepl("|", valores, fixed = TRUE))) {
+      next
+    }
+    fechas <- tryCatch(as.Date(valores), error = function(e) NULL)
+    if (!is.null(fechas) && !any(is.na(fechas) & !is.na(valores))) {
+      df[[col]] <- fechas
+    }
   }
   # Limpieza conservadora de cadenas en columnas caracter
   # Nota: no remover numeros ni caracteres especiales para evitar
   # alterar codigos alfanumericos de sistemas fuente.
-  cols_char <- names(df)[sapply(df, is.character)]
+  cols_char <- setdiff(names(df)[sapply(df, is.character)], cols_fecha)
   for (col in cols_char) {
     df[[col]] <- racafeCore::LimpiarCadena(
       df[[col]],
