@@ -52,3 +52,166 @@
 
 .rsh-collapsible > .rsh-collapsible-summary--badge {flex-wrap:wrap;}
 .rsh-collapsible-header-badge {display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;}
+
+
+/* Resumen horizontal por etapas */
+.rsh-stepper {
+  --rsh-stepper-primary: var(--bs-primary, var(--primary, #007bff));
+  --rsh-stepper-success: var(--bs-success, var(--success, #28a745));
+  --rsh-stepper-danger: var(--bs-danger, var(--danger, #dc3545));
+  --rsh-stepper-line: var(--bs-border-color, #ced4da);
+  --rsh-stepper-surface: var(--bs-body-bg, #fff);
+  --rsh-stepper-muted: var(--bs-secondary-color, #606970);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dark-mode .rsh-stepper {
+  --rsh-stepper-line: var(--bs-border-color, #69737d);
+  --rsh-stepper-surface: var(--bs-body-bg, #343a40);
+  --rsh-stepper-muted: var(--bs-secondary-color, #c8cbd0);
+}
+
+.rsh-stepper-scroll {
+  overflow-x: auto;
+}
+
+.rsh-stepper-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rsh-stepper-step {
+  --rsh-step-state-color: var(--rsh-stepper-muted);
+  flex: 1 0 6.5rem;
+  min-width: 0;
+  position: relative;
+  text-align: center;
+}
+
+.rsh-stepper-step + .rsh-stepper-step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -50%;
+  top: 18px;
+  width: 100%;
+  height: 2px;
+  background: var(--rsh-stepper-line);
+  pointer-events: none;
+}
+
+.rsh-stepper-step[data-reached="true"]::before {
+  background: var(--rsh-stepper-success);
+}
+
+.rsh-stepper-step[data-status="completed"] {
+  --rsh-step-state-color: var(--rsh-stepper-success);
+}
+
+.rsh-stepper-step[data-status="current"] {
+  --rsh-step-state-color: var(--rsh-stepper-primary);
+}
+
+.rsh-stepper-step:is([data-status="rejected"], [data-status="cancelled"]) {
+  --rsh-step-state-color: var(--rsh-stepper-danger);
+}
+
+.rsh-stepper-control {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+button.rsh-stepper-control {
+  cursor: pointer;
+}
+
+.rsh-stepper-control:focus-visible,
+.rsh-stepper-scroll:focus-visible {
+  outline: 2px solid var(--rsh-stepper-primary);
+  outline-offset: -2px;
+}
+
+.rsh-stepper-marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 4px;
+  border: 1px solid var(--rsh-step-color, var(--rsh-step-state-color));
+  border-radius: 50%;
+  background: var(--rsh-step-color, var(--rsh-step-state-color));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rsh-stepper-step[data-status="pending"] .rsh-stepper-marker {
+  border-color: var(--rsh-step-color, var(--rsh-stepper-line));
+  background: var(--rsh-stepper-surface);
+  color: var(--rsh-step-color, var(--rsh-step-state-color));
+}
+
+.rsh-stepper-step[data-status="current"] .rsh-stepper-marker {
+  outline: 3px solid var(--rsh-stepper-line);
+  outline-color: color-mix(in srgb, var(--rsh-step-color, var(--rsh-step-state-color)) 24%, transparent);
+}
+
+.rsh-stepper-title {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+button.rsh-stepper-control:is(:hover, [aria-pressed="true"]) .rsh-stepper-title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rsh-stepper-description,
+.rsh-stepper-percent {
+  color: var(--rsh-stepper-muted);
+  font-size: .75rem;
+}
+
+.rsh-stepper-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rsh-stepper-progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.rsh-stepper-progress progress {
+  min-width: 0;
+  flex: 1;
+  height: 5px;
+  accent-color: var(--rsh-stepper-success);
+}
+
+.rsh-stepper [hidden] {
+  display: none;
+}

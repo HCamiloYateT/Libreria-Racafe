@@ -88,3 +88,139 @@
     }).observe(document.body, {childList:true, subtree:true});
   });
 }(window.jQuery, window.Shiny));
+
+
+// Resumen horizontal por etapas ----
+(function ($, Shiny) {
+  "use strict";
+  if (!$ || !Shiny) return;
+  const selector = ".rsh-stepper[data-stepper]";
+  const states = new WeakMap();
+  const labels = {
+    completed: "Completada", current: "Actual", pending: "Pendiente", rejected: "Rechazada", cancelled: "Cancelada"
+  };
+  const icons = { completed: "✓", current: "●", pending: "○", rejected: "×", cancelled: "−" };
+
+  function node(tag, className, parent) {
+    const el = document.createElement(tag);
+    el.className = className;
+    parent.append(el);
+    return el;
+  }
+
+  function render(state, config) {
+    const ids = new Set(config.steps.map(step => step.id));
+    for (const [id, item] of state.items) {
+      if (!ids.has(id)) {
+        item.remove();
+        state.items.delete(id);
+      }
+    }
+    let previousStatus;
+    let completed = 0;
+    config.steps.forEach((step, index) => {
+      let item = state.items.get(step.id);
+      if (!item) {
+        item = document.createElement("li");
+        item.className = "rsh-stepper-step";
+        state.items.set(step.id, item);
+      }
+      if (item !== state.list.children[index]) state.list.insertBefore(item, state.list.children[index] || null);
+      const tag = config.selectable ? "BUTTON" : "DIV";
+      let control = item.firstElementChild;
+      if (!control || control.tagName !== tag) {
+        item.replaceChildren();
+        control = node(tag.toLowerCase(), "rsh-stepper-control", item);
+        if (config.selectable) control.type = "button";
+        node("span", "rsh-stepper-marker", control).setAttribute("aria-hidden", "true");
+        node("span", "rsh-stepper-title", control);
+        node("span", "rsh-stepper-description", control);
+        node("span", "rsh-stepper-status", control);
+      }
+      const [marker, title, description, status] = control.children;
+      item.dataset.stepId = step.id;
+      item.dataset.status = step.status;
+      item.dataset.reached = String(previousStatus === "completed" && step.status !== "pending");
+      if (step.status === "current") item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+      if (step.color) item.style.setProperty("--rsh-step-color", step.color);
+      else item.style.removeProperty("--rsh-step-color");
+      if (step.tooltip) control.title = step.tooltip;
+      else control.removeAttribute("title");
+      if (config.selectable) control.setAttribute("aria-pressed", String(config.selected === step.id));
+      marker.textContent = step.icon || icons[step.status];
+      title.textContent = step.title;
+      description.textContent = step.description || "";
+      description.hidden = !step.description;
+      status.textContent = labels[step.status];
+      previousStatus = step.status;
+      if (step.status === "completed") completed += 1;
+    });
+    const percent = config.steps.length ? Math.round(100 * completed / config.steps.length) : 0;
+    state.progress.hidden = !config.showProgress && !config.showPercent;
+    state.bar.hidden = !config.showProgress;
+    state.bar.value = percent;
+    state.percent.hidden = !config.showPercent;
+    state.percent.textContent = percent + "%";
+    state.scroll.tabIndex = !config.selectable && config.steps.length ? 0 : -1;
+  }
+
+  function select(state, id) {
+    if (state.config.selected === id) return;
+    const previous = state.items.get(state.config.selected);
+    if (previous) previous.firstElementChild.setAttribute("aria-pressed", "false");
+    state.config.selected = id;
+    state.items.get(id).firstElementChild.setAttribute("aria-pressed", "true");
+    if (state.notify) state.notify(false);
+  }
+
+  const binding = new Shiny.InputBinding();
+  $.extend(binding, {
+    find: scope => $(scope).find(selector),
+    initialize(el) {
+      if (states.has(el)) return;
+      const scroll = el.firstElementChild;
+      const progress = el.lastElementChild;
+      const state = {
+        scroll, list: scroll.firstElementChild, progress, bar: progress.firstElementChild,
+        percent: progress.lastElementChild, items: new Map(), config: JSON.parse(el.dataset.stepper)
+      };
+      state.click = function (event) {
+        const button = event.target.closest("button.rsh-stepper-control");
+        if (!button || button.closest(selector) !== el || !state.config.selectable) return;
+        select(state, button.parentElement.dataset.stepId);
+      };
+      states.set(el, state);
+      render(state, state.config);
+    },
+    getValue: el => states.get(el).config.selected,
+    subscribe(el, callback) {
+      const state = states.get(el);
+      state.notify = callback;
+      el.addEventListener("click", state.click);
+    },
+    unsubscribe(el) {
+      const state = states.get(el);
+      state.notify = null;
+      el.removeEventListener("click", state.click);
+    },
+    receiveMessage(el, message) {
+      const state = states.get(el);
+      const config = { ...state.config, ...message };
+      if (config.selected !== null && !config.steps.some(step => step.id === config.selected)) {
+        if (Object.prototype.hasOwnProperty.call(message, "selected")) {
+          Shiny.notifications.show({ html: "La etapa seleccionada no existe en la lista.", type: "error" });
+          return;
+        }
+        config.selected = null;
+      }
+      const changed = state.config.selected !== config.selected;
+      const focus = document.activeElement;
+      render(state, config);
+      if (focus !== document.activeElement && el.contains(focus)) focus.focus({ preventScroll: true });
+      state.config = config;
+      if (changed && state.notify) state.notify(false);
+    }
+  });
+  Shiny.inputBindings.register(binding, "racafeShiny.stepper");
+}(window.jQuery, window.Shiny));
