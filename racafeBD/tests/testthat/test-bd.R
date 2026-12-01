@@ -83,3 +83,19 @@ test_that("postprocesamiento de ConsultaSistema conserva codigos alfanumericos",
   expect_identical(salida$codigo, entrada$codigo)
   expect_identical(salida$descripcion, entrada$descripcion)
 })
+
+test_that("postprocesamiento de ConsultaSistema conserva columnas de fecha con texto", {
+  entrada <- data.frame(
+    fecha_lista = c("2026-11-30", "2026-12-01|2026-12-02"),
+    fecha_invalida = c(" pendiente ", "2026-12-02"),
+    fecha_mixta = c("2026-12-01", "pendiente"),
+    fecha_valida = c("2026-12-01", NA_character_)
+  )
+
+  salida <- racafeBD:::.postprocesar_resultado(entrada)
+
+  expect_identical(salida$fecha_lista, entrada$fecha_lista)
+  expect_identical(salida$fecha_invalida, entrada$fecha_invalida)
+  expect_identical(salida$fecha_mixta, entrada$fecha_mixta)
+  expect_identical(salida$fecha_valida, as.Date(entrada$fecha_valida))
+})
