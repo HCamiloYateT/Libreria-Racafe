@@ -1,3 +1,8 @@
+# Desarrollo
+
+- Añade `racafeTimeline()`, `racafeTimelineItem()` y `updateRacafeTimeline()` para historiales desplegables
+  con estado reactivo, orden cronológico y actualización incremental. Los estilos se cargan desde el paquete.
+
 # racafeShiny 1.4.4
 
 - `racafeCollapsible()` admite `header_badge` para contadores reactivos junto al título sin recrear el control.
