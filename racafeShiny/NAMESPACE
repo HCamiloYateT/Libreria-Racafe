@@ -84,3 +84,7 @@ export(racafeRenderPlotly)
 export(racafeTimeline)
 export(racafeTimelineItem)
 export(updateRacafeTimeline)
+
+# ---- Etapas ----
+export(racafeStepper)
+export(updateRacafeStepper)
