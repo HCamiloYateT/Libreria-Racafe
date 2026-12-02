@@ -239,3 +239,49 @@
   });
   Shiny.inputBindings.register(binding, "racafeShiny.stepper");
 }(window.jQuery, window.Shiny));
+
+// Expansión de las tarjetas de una lista, conservando sus bindings nativos.
+(function () {
+  "use strict";
+  if (window.rshItemLists) return;
+  window.rshItemLists = true;
+  function cards(host) {
+    return Array.from(host.children).filter(card => card.matches("details.rsh-item-card"));
+  }
+  function refresh(host) {
+    const list = host.closest(".rsh-item-list");
+    const button = list?.querySelector(":scope > .rsh-item-toolbar [data-rsh-item-toggle]");
+    if (!button) return;
+    const all = cards(host).every(card => card.open);
+    button.dataset.open = String(all);
+    button.textContent = all ? "Contraer todo" : "Expandir todo";
+  }
+  document.addEventListener("click", function (event) {
+    const segment = event.target.closest("[data-rsh-item-segment]");
+    if (segment) {
+      const card = document.getElementById(segment.getAttribute("aria-controls"));
+      if (card) {
+        card.open = !card.open;
+        if (card.open) card.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
+    const button = event.target.closest("[data-rsh-item-toggle]");
+    if (!button) return;
+    const host = document.getElementById(button.getAttribute("aria-controls"));
+    if (!host) return;
+    const items = cards(host);
+    const open = !items.every(card => card.open);
+    items.forEach(card => { card.open = open; });
+    refresh(host);
+  });
+  document.addEventListener("toggle", function (event) {
+    const card = event.target;
+    if (!card.matches("details.rsh-item-card")) return;
+    refresh(card.parentElement);
+    const list = card.closest(".rsh-item-list");
+    list?.querySelectorAll("[data-rsh-item-segment]").forEach(button => {
+      if (button.getAttribute("aria-controls") === card.id) button.setAttribute("aria-expanded", String(card.open));
+    });
+  }, true);
+}());

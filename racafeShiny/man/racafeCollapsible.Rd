@@ -12,7 +12,8 @@ racafeCollapsible(
   icon = NULL,
   color = "#DA291C",
   class = NULL,
-  header_badge = NULL
+  header_badge = NULL,
+  header = NULL
 )
 }
 \arguments{
@@ -31,6 +32,7 @@ racafeCollapsible(
 \item{class}{Clases CSS adicionales del contenedor.}
 
 \item{header_badge}{Contenido informativo opcional junto al título; admite un output Shiny.}
+\item{header}{Contenido opcional para reemplazar el encabezado visible.}
 }
 \value{
 Etiqueta details. input$id contiene TRUE/FALSE al estar enlazada a Shiny.
