@@ -1,6 +1,6 @@
 # Componentes corporativos de detalle ----
 .rsh_ui_dependency <- function() {
-  htmltools::htmlDependency("racafe-shiny-ui", "1.3.2", src = c(file = system.file("ui", package = "racafeShiny")),
+  htmltools::htmlDependency("racafe-shiny-ui", "1.3.3", src = c(file = system.file("ui", package = "racafeShiny")),
                             stylesheet = "components.css", script = "components.js")
 }
 .rsh_ui_text <- function(value, name) {
@@ -22,6 +22,7 @@
 #' @param color Color del triángulo, hexadecimal o nombre reconocido por R.
 #' @param class Clases CSS adicionales del contenedor.
 #' @param header_badge Contenido informativo opcional junto al título; admite un output Shiny.
+#' @param header Contenido personalizado para reemplazar el encabezado visible.
 #' @return Etiqueta details. input$id contiene TRUE/FALSE al estar enlazada a Shiny.
 #' @details Usa details/summary nativos y teclado del navegador. El binding propio solo
 #'   sincroniza el estado con Shiny y permite actualizaciones; no añade librerías JS.
@@ -30,7 +31,7 @@
 #' racafeCollapsible("detalle", "Detalle de pedidos", open = TRUE, shiny::p("Contenido"))
 #' @export
 racafeCollapsible <- function(id, title, open = FALSE, ..., icon = NULL, color = "#DA291C", class = NULL,
-                               header_badge = NULL) {
+                               header_badge = NULL, header = NULL) {
   id <- .rsh_ui_text(id, "id")
   title <- .rsh_ui_text(title, "title")
   .rsh_ui_flag(open, "open")
@@ -45,8 +46,8 @@ racafeCollapsible <- function(id, title, open = FALSE, ..., icon = NULL, color =
     open = if (open) "open", style = paste0("--rsh-collapse-color:", color, ";"),
     shiny::tags$summary(`aria-controls` = paste0(id, "_content"), `aria-expanded` = tolower(as.character(open)),
       class = if (!is.null(header_badge)) "rsh-collapsible-summary--badge",
-      icon, shiny::tags$span(title),
-      if (!is.null(header_badge)) shiny::tags$span(class = "rsh-collapsible-header-badge", header_badge)),
+      if (!is.null(header)) header else shiny::tagList(icon, shiny::tags$span(title),
+        if (!is.null(header_badge)) shiny::tags$span(class = "rsh-collapsible-header-badge", header_badge))),
     shiny::tags$div(id = paste0(id, "_content"), class = "rsh-collapsible-content", ...))
   htmltools::attachDependencies(tag, .rsh_ui_dependency())
 }

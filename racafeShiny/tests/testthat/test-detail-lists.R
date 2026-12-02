@@ -1,0 +1,25 @@
+test_that("las listas usan la entidad para numerar y colorear las tarjetas al reordenarlas", {
+  a <- racafeCollapsibleListItem("a", "Primero", marker = 3, color_key = "3", metrics = c(Sacos = 145))
+  b <- racafeCollapsibleListItem("b", "Segundo", marker = 1, color_key = "1", metrics = c(Sacos = 80))
+  composicion <- as.character(racafeCompositionList("embarque", list(a, b), c(145, 80), "Composición"))
+  procesos <- as.character(racafeProcessList("lotes", list(b, a), "Procesos"))
+  expect_match(composicion, 'id="embarque_item_a"[^>]+--rsh-collapse-color:#9B2226')
+  expect_match(procesos, 'id="lotes_item_a"[^>]+--rsh-collapse-color:#9B2226')
+  expect_match(procesos, ">03<", fixed = TRUE)
+  expect_match(composicion, "64,4%", fixed = TRUE)
+  expect_match(composicion, "100%", fixed = TRUE)
+  expect_false(grepl(' open=', composicion, fixed = TRUE))
+})
+
+test_that("el detalle presenta datos tipados, múltiples valores y ausencias", {
+  skip_if_not_installed("racafeForms")
+  html <- as.character(racafeDetailColumns(list(
+    Producto = list(Unidad = c("Granel", "Saco"), Fecha = as.Date("2026-12-02"), Peso = 1250, Origen = NA))))
+  expect_match(html, "GRANEL", fixed = TRUE)
+  expect_match(html, "SACO", fixed = TRUE)
+  expect_match(html, "02/12/2026", fixed = TRUE)
+  expect_match(html, "1.250", fixed = TRUE)
+  expect_match(html, "NO DISPONIBLE", fixed = TRUE)
+  expect_identical(racafeDetailValue(1.5, "currency", currency = "USD"), "$1,50 USD")
+  expect_identical(racafeDetailValue(.125, "percent", digits = 2), "12,50%")
+})

@@ -1,3 +1,8 @@
+# racafeShiny 1.6.0 — Detalle y listas
+
+- Incorpora columnas informativas con formatos tipados y listas colapsables de composición y procesos.
+- Conserva el color por entidad y comparte estilos, expansión y alineación de indicadores entre listas.
+
 # Desarrollo
 
 - Añade `racafeTimeline()`, `racafeTimelineItem()` y `updateRacafeTimeline()` para historiales desplegables

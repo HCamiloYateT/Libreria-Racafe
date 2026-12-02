@@ -55,7 +55,7 @@ test_that("el badge es hermano del título, conserva outputs y no interpreta HTM
   expect_match(html, 'aria-controls="padre-lista_content"', fixed = TRUE)
   expect_match(html, 'aria-expanded="true"', fixed = TRUE)
   expect_false(grepl("Detalle", html, fixed = TRUE))
-  expect_equal(tail(names(formals(racafeCollapsible)), 1L), "header_badge")
+  expect_equal(tail(names(formals(racafeCollapsible)), 2L), c("header_badge", "header"))
   legacy <- as.character(racafeCollapsible("antes", "Título", TRUE, shiny::p("Detalle")))
   expect_false(grepl("rsh-collapsible-header-badge", legacy, fixed = TRUE))
   expect_match(legacy, "Detalle", fixed = TRUE)
