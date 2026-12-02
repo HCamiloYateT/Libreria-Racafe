@@ -1,3 +1,7 @@
+# racafeGraph 1.1.1
+
+- La cascada conserva el orden de los conceptos y ajusta las etiquetas largas en varias líneas.
+
 # racafeGraph 1.1.0
 
 - Añade `racafeWaterfallChart()` con contribuciones firmadas y subtotales.
