@@ -215,3 +215,20 @@ button.rsh-stepper-control:is(:hover, [aria-pressed="true"]) .rsh-stepper-title 
 .rsh-stepper [hidden] {
   display: none;
 }
+
+.rsh-stepper-linked .rsh-stepper-step { padding-top: 5.5rem; }
+.rsh-stepper-linked .rsh-stepper-step::before { top: calc(5.5rem + 18px); }
+.rsh-stepper-step.rsh-stepper-has-connection::before {
+  background: none;
+  border-top: 2px var(--rsh-link-style) var(--rsh-link-color);
+}
+.rsh-stepper-connection {
+  position: absolute;
+  top: .25rem;
+  inset-inline-start: calc(-50% + .25rem);
+  width: calc(100% - .5rem);
+  font-size: .7rem;
+  line-height: 1.15;
+}
+.rsh-stepper-connection > span { display: block; }
+.rsh-stepper-connection > span:nth-child(2) { font-weight: 700; }

@@ -43,6 +43,27 @@
   })
 }
 
+.rsh_stepper_connections <- function(connections) {
+  campos <- c("from", "to", "title", "value", "description", "target", "unit", "status", "color", "style", "tooltip")
+  if (!is.data.frame(connections) || !all(c("from", "to") %in% names(connections))) {
+    stop("connections debe tener columnas from y to.", call. = FALSE)
+  }
+  conexiones <- connections[intersect(campos, names(connections))]
+  if (anyNA(conexiones[c("from", "to")]) || anyDuplicated(conexiones[c("from", "to")])) {
+    stop("Cada conexión requiere un par de etapas único.", call. = FALSE)
+  }
+  if (any(!vapply(conexiones, is.character, logical(1))) ||
+      any(!is.na(conexiones$style) & !conexiones$style %in% c("solid", "dashed"))) {
+    stop("Las propiedades de conexión deben ser texto y style admite solid o dashed.", call. = FALSE)
+  }
+  if ("color" %in% names(conexiones)) {
+    colores <- .rsh_stepper_steps(data.frame(id = as.character(seq_len(nrow(conexiones))),
+                                           title = rep("Conexión", nrow(conexiones)), color = conexiones$color))
+    conexiones$color <- vapply(colores, function(x) if (is.null(x$color)) NA_character_ else x$color, character(1))
+  }
+  lapply(seq_len(nrow(conexiones)), function(i) Filter(function(x) !is.na(x), as.list(conexiones[i, ])))
+}
+
 .rsh_stepper_options <- function(steps, selected, select_set, selectable, showProgress, showPercent) {
   options <- Filter(Negate(is.null), list(selectable = selectable, showProgress = showProgress,
                                          showPercent = showPercent))
@@ -59,7 +80,7 @@
 }
 
 racafeStepper <- function(inputId, steps, selected = NULL, selectable = TRUE, showProgress = FALSE,
-                          showPercent = FALSE) {
+                          showPercent = FALSE, connections = NULL) {
   inputId <- .rsh_ui_text(inputId, "inputId")
   if (grepl("[[:space:][:cntrl:]]", inputId)) {
     stop("inputId no admite espacios ni caracteres de control.", call. = FALSE)
@@ -68,6 +89,7 @@ racafeStepper <- function(inputId, steps, selected = NULL, selectable = TRUE, sh
   flags <- list(selectable = selectable, showProgress = showProgress, showPercent = showPercent)
   for (name in names(flags)) .rsh_ui_flag(flags[[name]], name)
   options <- .rsh_stepper_options(steps, selected, TRUE, selectable, showProgress, showPercent)
+  if (!is.null(connections)) options$connections <- .rsh_stepper_connections(connections)
   tags <- shiny::tags
   tag <- tags$div(id = inputId, class = "rsh-stepper",
     `data-stepper` = as.character(jsonlite::toJSON(options, auto_unbox = TRUE, null = "null")),
@@ -79,10 +101,11 @@ racafeStepper <- function(inputId, steps, selected = NULL, selectable = TRUE, sh
 }
 
 updateRacafeStepper <- function(session = shiny::getDefaultReactiveDomain(), inputId, steps = NULL, selected = NULL,
-                                 selectable = NULL, showProgress = NULL, showPercent = NULL) {
+                                 selectable = NULL, showProgress = NULL, showPercent = NULL, connections = NULL) {
   if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
   inputId <- .rsh_ui_text(inputId, "inputId")
   options <- .rsh_stepper_options(steps, selected, !missing(selected), selectable, showProgress, showPercent)
+  if (!missing(connections)) options["connections"] <- list(if (!is.null(connections)) .rsh_stepper_connections(connections))
   if (!length(options)) return(invisible(NULL))
   prefix <- session$ns("")
   if (nzchar(prefix) && startsWith(inputId, prefix)) inputId <- substring(inputId, nchar(prefix) + 1L)

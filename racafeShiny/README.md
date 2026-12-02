@@ -385,3 +385,11 @@ Se pueden configurar fondo, sombreado/borde de totales, etiquetas, alineación p
 decimales, anchos, altura y notas. `decimals = NULL` conserva la presentación recibida; los textos se escapan.
 La tabla ocupa el contenedor y el ancho mínimo habilita scroll horizontal en Shiny. No modifica estilos
 ni resultados de funciones anteriores. [Guía y ejemplos](../docs/tables/vancouver.md).
+
+### Conexiones en `racafeStepper()`
+
+El argumento opcional `connections` recibe un data frame con una fila por par consecutivo de etapas.
+Las columnas de texto `from` y `to` identifican las etapas. Se pueden añadir `title`, `value`, `unit`,
+`target`, `description`, `status`, `color`, `style` (`solid` o `dashed`) y `tooltip`.
+Las conexiones controlan su propia apariencia. Los marcadores siguen mostrando el estado de cada etapa.
+`updateRacafeStepper()` conserva las conexiones si se omite el argumento y las retira con `connections = NULL`.

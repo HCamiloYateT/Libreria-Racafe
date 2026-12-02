@@ -116,6 +116,8 @@
         state.items.delete(id);
       }
     }
+    const connections = new Map((config.connections || []).map(link => [JSON.stringify([link.from, link.to]), link]));
+    state.list.classList.toggle("rsh-stepper-linked", connections.size > 0);
     let previousStatus;
     let completed = 0;
     config.steps.forEach((step, index) => {
@@ -153,6 +155,19 @@
       description.textContent = step.description || "";
       description.hidden = !step.description;
       status.textContent = labels[step.status];
+      const link = index && connections.get(JSON.stringify([config.steps[index - 1].id, step.id]));
+      item.querySelector(".rsh-stepper-connection")?.remove();
+      item.classList.toggle("rsh-stepper-has-connection", Boolean(link));
+      if (link) {
+        const caption = node("span", "rsh-stepper-connection", item);
+        if (link.tooltip) caption.title = link.tooltip;
+        item.style.setProperty("--rsh-link-color", link.color || "var(--rsh-stepper-line)");
+        item.style.setProperty("--rsh-link-style", link.style === "dashed" ? "dashed" : "solid");
+        for (const line of [link.title, [link.value, link.unit].filter(Boolean).join(" "), link.target,
+                            link.description, link.status].filter(Boolean)) {
+          node("span", "", caption).textContent = line;
+        }
+      }
       previousStatus = step.status;
       if (step.status === "completed") completed += 1;
     });
