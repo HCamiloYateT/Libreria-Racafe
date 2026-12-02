@@ -1,3 +1,7 @@
+# racafeGraph 1.1.0
+
+- Añade `racafeWaterfallChart()` con contribuciones firmadas y subtotales.
+
 # Novedades
 
 Este paquete sigue **Semantic Versioning (SemVer)**: `MAJOR.MINOR.PATCH`.
