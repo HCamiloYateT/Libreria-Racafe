@@ -1,3 +1,8 @@
+# 0.10.0 — Ayudas contextuales
+
+- Añade `racafeHint()`, botón rojo que explica un control al pasar el cursor o recibir el foco.
+- Añade `racafeMethodology()`, icono desplegable con la metodología de una sección.
+
 # 0.9.0 — Formularios de terceros
 
 - Añade `racafeRuleDocument()`, `racafeRuleEmail()` y `racafeRulePhone()` para NIT con dígito de verificación, CC, CE,
