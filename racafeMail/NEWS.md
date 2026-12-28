@@ -1,3 +1,9 @@
+# racafeMail 0.2.6
+
+- Los párrafos y elementos de lista del correo personalizado admiten negritas con `**texto**`; el resto del
+  contenido se sigue escapando.
+- El botón del correo personalizado usa 14 px, igual que el texto.
+
 # racafeMail 0.2.5
 
 - Generaliza el correo OTP para continuar el proceso documental solicitado por Racafé.
