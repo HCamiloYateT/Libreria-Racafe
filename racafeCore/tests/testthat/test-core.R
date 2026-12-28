@@ -46,6 +46,8 @@ test_that("EsEmail valida formatos correctos e incorrectos", {
   expect_true(EsEmail("user.name+tag@example.co"))
   expect_false(EsEmail("sin_arroba"))
   expect_false(EsEmail("@dominio.com"))
+  expect_true(EsEmail("o'neil@sub-dominio.example.co"))
+  for (x in c("a@b..com", "a..b@c.com", "a@-b.com", ".a@b.com", "a b@c.com")) expect_false(EsEmail(x))
   expect_false(EsEmail(""))
   expect_false(EsEmail(NA))
 })
@@ -53,9 +55,18 @@ test_that("EsEmail valida formatos correctos e incorrectos", {
 test_that("EsNumTelefono valida celulares colombianos", {
   expect_true(EsNumTelefono("3123456789"))
   expect_true(EsNumTelefono("3001234567"))
+  expect_true(EsNumTelefono("+57 300 123-4567"))
+  expect_false(EsNumTelefono("+576011234567"))
+  expect_false(EsNumTelefono("3001234567a"))
   expect_false(EsNumTelefono("1234567890"))
   expect_false(EsNumTelefono("312345678"))
   expect_false(EsNumTelefono(""))
+})
+
+test_that("DigitoVerificacion aplica el modulo 11 de la DIAN", {
+  expect_identical(DigitoVerificacion(c("800197268", "900123456", "1020304050")), c("4", "8", "8"))
+  expect_identical(DigitoVerificacion(900000000), "5")
+  expect_identical(DigitoVerificacion(c("ABC", "", NA)), rep(NA_character_, 3))
 })
 
 test_that("EsNumero valida numeros positivos", {

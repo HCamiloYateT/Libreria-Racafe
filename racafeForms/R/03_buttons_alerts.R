@@ -87,6 +87,44 @@ racafeAlert <- function(session, title, text,
     type = if (type %in% c("loading", "empty")) NULL else type, width = "420px", html = styled)
 }
 
+#' Confirmar una acción y ejecutarla una sola vez
+#' @param id ID local de la confirmación; no debe usarse en otro control.
+#' @param action Función de un argumento que recibe los datos confirmados.
+#' @param error_title Título del aviso si la acción falla; el mensaje del error se muestra debajo.
+#' @param session Sesión Shiny del módulo.
+#' @return Función `ask(data, title, text, ...)` que abre la confirmación; `...` admite type,
+#'   confirm_label y cancel_label de racafeConfirm.
+#' @details Regístrela una vez en el server, fuera de otros observers. Los datos se fijan al
+#'   preguntar y se descartan al confirmar o cancelar, así que repetir la respuesta no repite la
+#'   acción. Compruebe permisos y reglas de negocio dentro de action.
+#' @examples
+#' \dontrun{
+#' eliminar <- racafeConfirmAction("confirmar", function(id) borrar(id), "No fue posible eliminar")
+#' shiny::observeEvent(input$eliminar, eliminar(input$registro, "Eliminar", "¿Eliminar el registro?"))
+#' }
+#' @export
+racafeConfirmAction <- function(id, action, error_title = "No fue posible completar la acci\u00f3n",
+                                session = shiny::getDefaultReactiveDomain()) {
+  if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.", call. = FALSE)
+  if (!is.function(action)) stop("action debe ser una funci\u00f3n.", call. = FALSE)
+  .rf_scalar(id, "id")
+  .rf_scalar(error_title, "error_title")
+  pending <- NULL
+  shiny::observeEvent(session$input[[id]], {
+    current <- pending
+    pending <<- NULL
+    if (!isTRUE(session$input[[id]]) || is.null(current)) return(invisible(NULL))
+    tryCatch(action(current$data), shiny.silent.error = function(e) NULL, error = function(e) {
+      racafeNotify(session, error_title, conditionMessage(e), type = "error")
+    })
+  }, ignoreInit = TRUE, domain = session)
+  function(data = NULL, title, text, ...) {
+    pending <<- list(data = data)
+    racafeConfirm(session, id, title, text, ..., ns = session$ns)
+    invisible(NULL)
+  }
+}
+
 #' Confirmacion SweetAlert con resultado en input$id
 #' @inheritParams racafeAlert
 #' @param id ID local de resultado logico.

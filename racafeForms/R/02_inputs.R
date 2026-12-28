@@ -15,6 +15,7 @@
 #' @param autocomplete Token de autocompletado HTML; NULL usa email/tel para esos tipos
 #'   y conserva el predeterminado de Shiny para text/password.
 #' @param choices Catálogo opcional de sugerencias de texto; no limita la validación del servidor.
+#' @param label_hidden Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.
 #' @return Componente de entrada Shiny para incluir en la UI; su valor está disponible en `input$id`.
 #' @details email y tel usan inputmode para sugerir el teclado virtual y autocomplete
 #'   para identificar el contenido. El atributo type previo se elimina antes de asignar
@@ -26,7 +27,8 @@
 racafeInputText <- function(id, label, value = "", placeholder = NULL,
                             type = c("text", "email", "tel", "password"),
                             required = FALSE, help = NULL, width = "100%", ns = NULL,
-                            readonly = FALSE, disabled = FALSE, error = NULL, autocomplete = NULL, choices = NULL) {
+                            readonly = FALSE, disabled = FALSE, error = NULL, autocomplete = NULL, choices = NULL,
+                            label_hidden = FALSE) {
   type <- match.arg(type)
   tag <- if (type == "password") {
     shiny::passwordInput(.rf_id(id, ns), label, value = value, placeholder = placeholder, width = width)
@@ -47,7 +49,7 @@ racafeInputText <- function(id, label, value = "", placeholder = NULL,
     tag <- shiny::tagAppendChildren(tag, shiny::tags$datalist(id = catalog_id,
       lapply(as.character(.rf_choice_values(choices)), function(x) shiny::tags$option(value = x))))
   }
-  .rf_input_state(tag, .rf_id(id, ns), readonly, disabled, required, help, error)
+  .rf_input_state(.rf_hide_label(tag, label_hidden), .rf_id(id, ns), readonly, disabled, required, help, error)
 }
 
 #' Area de texto corporativa
@@ -156,11 +158,13 @@ racafeInputSelect <- function(id, label = NULL, choices, selected = NULL, multip
 #' @param help Ayuda opcional del campo.
 #' @param error Mensaje de validación opcional.
 #' @param readonly Impedir edición por teclado.
+#' @param label_hidden Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.
 #' @export
 racafeInputNumeric <- function(id, label, value = 0, format = "number", decimals = NULL,
                                min = NULL, max = NULL, prefix = NULL, suffix = NULL,
                                thousand = ",", decimal = ".", width = "100%", ns = NULL,
-                               readonly = FALSE, disabled = FALSE, required = FALSE, help = NULL, error = NULL) {
+                               readonly = FALSE, disabled = FALSE, required = FALSE, help = NULL, error = NULL,
+                               label_hidden = FALSE) {
   presets <- list(
     integer = list(decimals = 0, suffix = NULL), number = list(decimals = 2),
     currency = list(decimals = 2, prefix = "$ "), percent = list(decimals = 2, suffix = "%"),
@@ -185,7 +189,8 @@ racafeInputNumeric <- function(id, label, value = 0, format = "number", decimals
     decimalCharacter = decimal, digitGroupSeparator = thousand,
     currencySymbol = sym, currencySymbolPlacement = pos, width = width
   )
-  .rf_input_state(tag, .rf_id(id, ns), readonly, disabled, required, help, error, kind = "numeric", min = min, max = max)
+  .rf_input_state(.rf_hide_label(tag, label_hidden), .rf_id(id, ns), readonly, disabled, required, help, error,
+                  kind = "numeric", min = min, max = max)
 }
 
 #' Selector de dia, mes o anio
@@ -291,9 +296,12 @@ racafeInputRadio <- function(id, label, choices, selected = NULL, inline = TRUE,
 #' @param ns Namespace.
 #' @return Componente de entrada Shiny para incluir en la UI; su valor está disponible en `input$id`.
 #' @param required,help,disabled,error Obligatoriedad, ayuda, deshabilitado y error del campo.
+#' @param label_hidden Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.
 #' @export
 racafeInputCheckbox <- function(id, label, value = FALSE, ns = NULL, required = FALSE,
-                                help = NULL, disabled = FALSE, error = NULL) {
+                                help = NULL, disabled = FALSE, error = NULL, label_hidden = FALSE) {
+  # La etiqueta contiene la casilla: solo se oculta su texto
+  if (.rf_flag(label_hidden, "label_hidden")) label <- shiny::tags$span(class = "rf-label-hidden", label)
   tag <- shiny::checkboxInput(.rf_id(id, ns), label, value = value, width = "100%")
   .rf_input_state(tag, .rf_id(id, ns), disabled = disabled, required = required, help = help, error = error,
                   kind = "logical")
@@ -307,25 +315,27 @@ racafeInputCheckbox <- function(id, label, value = FALSE, ns = NULL, required = 
 #' @param value Valor escalar a mostrar como texto; NULL, NA o vacío se muestran en blanco.
 #'   La aplicación controla qué información expone.
 #' @param copyable Agregar un botón de copia directa.
-#' @param notify Mostrar la notificación automática del resultado de la copia.
+#' @param notify Mostrar la notificación automática de la copia; un texto personaliza el mensaje de éxito.
+#' @param label_hidden Ocultar a la vista la etiqueta y el texto "Solo lectura".
 #' @param multiline Mostrar varias líneas.
 #' @param ns Función namespace del módulo.
 #' @return Campo readonly, seleccionable y enfocable. La copia informa su resultado
 #'   en `input$<id>_copy_copy_result`. Requiere racafeSharedAssets.
 #' @export
 racafeInputReadOnly <- function(id, label, value = "", copyable = FALSE, multiline = FALSE,
-                                    ns = NULL, notify = TRUE) {
+                                    ns = NULL, notify = TRUE, label_hidden = FALSE) {
   .rf_flag(copyable, "copyable")
   .rf_flag(multiline, "multiline")
-  .rf_flag(notify, "notify")
+  .rf_flag(label_hidden, "label_hidden")
   if (is.null(value) || length(value) == 0L) value <- ""
   if (is.atomic(value) && length(value) == 1L) value <- if (is.na(value)) "" else as.character(value)
   .rf_scalar(value, "value", empty = TRUE)
   input <- if (multiline) shiny::textAreaInput(.rf_id(id, ns), label, value, rows = 3, width = "100%") else {
     shiny::textInput(.rf_id(id, ns), label, value, width = "100%")
   }
-  tag <- shiny::tags$div(class = "rf-readonly", shiny::tags$div(class = "rf-readonly-control", input,
+  tag <- shiny::tags$div(class = paste("rf-readonly", if (label_hidden) "rf-readonly--label-hidden"),
+    shiny::tags$div(class = "rf-readonly-control", input,
     if (copyable) racafeCopyButton(paste0(id, "_copy"), target = id, ns = ns, notify = notify)),
-    shiny::tags$small(class = "rf-readonly-label", "Solo lectura"))
-  .rf_input_state(tag, .rf_id(id, ns), readonly = TRUE)
+    shiny::tags$small(class = paste("rf-readonly-label", if (label_hidden) "rf-label-hidden"), "Solo lectura"))
+  .rf_input_state(.rf_hide_label(tag, label_hidden), .rf_id(id, ns), readonly = TRUE)
 }

@@ -5,7 +5,8 @@
 #' @param text Texto estático; admite cadena vacía. Proporcione solo una de text, target o image.
 #' @param target ID local de un elemento cuyo valor o texto se copiará.
 #' @param image URL local, HTTPS o data URI de una imagen PNG.
-#' @param notify Mostrar notificación de éxito o fallo después de finalizar la operación.
+#' @param notify Mostrar notificación de éxito o fallo después de finalizar la operación. Un texto
+#'   reemplaza el mensaje de éxito y usa la notificación corporativa.
 #' @return Botón corporativo. El resultado llega a `input$<id>_copy_result` como lista
 #'   con success, type, error y request_id, sin incluir el contenido copiado.
 #' @details Requiere racafeSharedAssets en la UI y un navegador compatible en HTTPS o localhost.
@@ -16,13 +17,15 @@ racafeCopyButton <- function(id, label = "Copiar", text = NULL, target = NULL, i
   if (sum(!vapply(list(text, target, image), is.null, logical(1))) != 1L) {
     stop("Proporcione exactamente uno de text, target o image.", call. = FALSE)
   }
-  .rf_flag(notify, "notify")
+  copied <- if (is.character(notify)) .rf_scalar(notify, "notify")
+  if (is.null(copied)) .rf_flag(notify, "notify")
   if (!is.null(text)) .rf_scalar(text, "text", empty = TRUE)
   if (!is.null(image)) .rf_scalar(image, "image")
   button <- racafeButton(id, label, ns = ns, variant = variant, size = size)
   .rf_attach(shiny::tagAppendAttributes(button, class = "rf-copy-button",
     `data-rf-copy-text` = text, `data-rf-copy-target` = if (!is.null(target)) .rf_id(target, ns),
-    `data-rf-copy-image` = image, `data-rf-notify` = if (notify) "true" else "false"))
+    `data-rf-copy-image` = image, `data-rf-copied` = copied,
+    `data-rf-notify` = if (isTRUE(notify)) "true" else "false"))
 }
 
 #' Solicitar copia de texto desde el servidor

@@ -4,7 +4,13 @@
 \alias{racafeFormGroup}
 \title{Grupo con divisoria opcional}
 \usage{
-racafeFormGroup(..., title = NULL, divider = TRUE, variant = NULL)
+racafeFormGroup(
+  ...,
+  title = NULL,
+  divider = TRUE,
+  variant = NULL,
+  spaced = FALSE
+)
 }
 \arguments{
 \item{...}{Campos o texto.}
@@ -14,6 +20,8 @@ racafeFormGroup(..., title = NULL, divider = TRUE, variant = NULL)
 \item{divider}{Separador automático entre este grupo y el siguiente, sin duplicar el footer.}
 
 \item{variant}{plain, soft o bordered; NULL conserva el grupo anterior sin superficie.}
+
+\item{spaced}{Separar el grupo de los campos anteriores.}
 }
 \value{
 Etiqueta HTML \code{section} con los campos y el título opcional.

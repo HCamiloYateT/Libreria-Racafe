@@ -9,7 +9,8 @@ racafeFormMessage(
   type = c("info", "success", "warning", "error", "muted", "loading", "empty"),
   details = NULL,
   size = c("compact", "normal", "comfortable"),
-  icon = NULL
+  icon = NULL,
+  flush = FALSE
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ racafeFormMessage(
 \item{size}{compact, normal o comfortable.}
 
 \item{icon}{Nombre Font Awesome o etiqueta; NULL omite el icono.}
+
+\item{flush}{Quitar el margen lateral para alinear el mensaje con el contenido vecino.}
 }
 \value{
 Etiqueta HTML accesible con el mensaje, estado y detalles opcionales.

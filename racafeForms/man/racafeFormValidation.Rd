@@ -12,7 +12,8 @@ racafeFormValidation(
   required = list(),
   mode = c("inline", "alert", "both"),
   initial = FALSE,
-  warnings = list()
+  warnings = list(),
+  live = FALSE
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ function(values) para obligatoriedad condicional.}
 \item{initial}{Mostrar validación inline antes de enviar; FALSE por defecto.}
 
 \item{warnings}{Reglas informativas por campo, con el mismo contrato que rules; nunca bloquean el guardado.}
+
+\item{live}{Mostrar errores al digitar, solo en campos con contenido; los obligatorios vacíos
+se señalan con validate().}
 }
 \value{
 Objeto con reset() (reinicia estado), validate() (lógico, muestra errores), check() (resultado sin mostrar),

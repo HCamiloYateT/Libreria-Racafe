@@ -29,7 +29,8 @@ racafeCopyButton(
 
 \item{ns}{Namespace de modulo.}
 
-\item{notify}{Mostrar notificación de éxito o fallo después de finalizar la operación.}
+\item{notify}{Mostrar notificación de éxito o fallo después de finalizar la operación. Un texto
+reemplaza el mensaje de éxito y usa la notificación corporativa.}
 
 \item{variant}{primary, secondary, success, warning, danger, ghost.}
 

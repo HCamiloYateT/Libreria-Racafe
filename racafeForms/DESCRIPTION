@@ -1,7 +1,7 @@
 Package: racafeForms
 Type: Package
 Title: Formularios Corporativos Racafe para Shiny
-Version: 0.8.1
+Version: 0.9.0
 Authors@R: person("H. Camilo", "Yate T.", email = "camilo.yate@racafe.com", role = c("aut", "cre"))
 Description: Componentes de formularios, entradas, botones, alertas y estilos
     corporativos para aplicaciones Shiny. Independiente de racafeShiny para
@@ -12,8 +12,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
 Depends: R (>= 4.1.0)
-Imports: shiny, shinyWidgets, htmltools
+Imports: shiny, shinyWidgets, htmltools, racafeCore (>= 1.1.0)
 Suggests: testthat (>= 3.0.0), devtools, roxygen2, reactable, bs4Dash, racafeModulos
+Remotes: HCamiloYateT/Libreria-Racafe/racafeCore
 Config/testthat/edition: 3
-
-

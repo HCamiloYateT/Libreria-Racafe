@@ -199,6 +199,8 @@ racafeShowValidation <- function(session, result, mode = c("inline", "alert", "b
 #' @inheritParams racafeValidateForm
 #' @inheritParams racafeShowValidation
 #' @param initial Mostrar validación inline antes de enviar; FALSE por defecto.
+#' @param live Mostrar errores al digitar, solo en campos con contenido; los obligatorios vacíos
+#'   se señalan con validate().
 #' @return Objeto con reset() (reinicia estado), validate() (lógico, muestra errores), check() (resultado sin mostrar),
 #'   result() y attempted() reactivos. Regístrelo una sola vez por formulario/sesión.
 #' @details Tras el primer validate, revalida al editar y limpia mensajes, sin repetir
@@ -209,9 +211,10 @@ racafeShowValidation <- function(session, result, mode = c("inline", "alert", "b
 #' @export
 racafeFormValidation <- function(input, form, session = shiny::getDefaultReactiveDomain(), rules = list(),
                                  required = list(), mode = c("inline", "alert", "both"), initial = FALSE,
-                                 warnings = list()) {
+                                 warnings = list(), live = FALSE) {
   mode <- match.arg(mode)
   .rf_flag(initial, "initial")
+  .rf_flag(live, "live")
   if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.")
   schema <- shiny::isolate(.rf_form_schema(form, session$ns))
   key <- schema$id %||% paste(vapply(schema$fields, `[[`, character(1), "id"), collapse = "|")
@@ -224,7 +227,11 @@ racafeFormValidation <- function(input, form, session = shiny::getDefaultReactiv
   observer <- shiny::observe({
     current <- check()
     if (!attempted()) {
-      .rf_validation_send(session, current, FALSE, FALSE)
+      if (live) {
+        empty <- vapply(current$values[current$pending], .rf_empty_value, logical(1))
+        current$pending <- current$pending[!empty]
+      }
+      .rf_validation_send(session, current, live, FALSE)
       return()
     }
     result(current)
