@@ -642,6 +642,9 @@ heredado y los bindings de selectores, numéricos y fechas dentro de un módulo 
 
 ## Resúmenes y validación reiniciable (0.6.0)
 
+Use `racafeHint()` para explicar un control al pasar el cursor y `racafeMethodology()` para dejar la metodología de una
+sección en un icono desplegable. Junto al borde derecho de la página, ambos necesitan `align = "left"`.
+
 Use `racafeSummaryTable()`, `racafeMoneyTotal()`, `racafeStack()`, `racafeNoticeList()` y
 `racafeConfirmation()` para construir resúmenes sin CSS en las aplicaciones.
 `racafeFormValidation(..., warnings = list(...))` muestra avisos que no bloquean el guardado.
