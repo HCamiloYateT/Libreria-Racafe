@@ -41,6 +41,12 @@
   shiny::icon(.rf_scalar(icon, "icon"))
 }
 
+# Etiqueta oculta a la vista, disponible para lectores de pantalla y mensajes ----
+.rf_hide_label <- function(tag, hidden) {
+  if (!.rf_flag(hidden, "label_hidden")) return(tag)
+  htmltools::tagQuery(tag)$find("label")$addClass("rf-label-hidden")$allTags()
+}
+
 # Estado accesible de campos ----
 .rf_input_state <- function(tag, id, readonly = FALSE, disabled = FALSE, required = FALSE,
                              help = NULL, error = NULL, kind = "text", min = NULL, max = NULL) {

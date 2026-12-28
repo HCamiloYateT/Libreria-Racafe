@@ -162,7 +162,7 @@ EsNumero <- function(cadena) {
 
 #' Validar formato de numero telefonico colombiano
 #'
-#' Acepta numeros celulares de 10 digitos que inicien con 3.
+#' Acepta celulares de 10 digitos que inicien con 3, con o sin el indicativo 57 y con separadores.
 #'
 #' @param tel Cadena con el numero telefonico.
 #' @return Logico.
@@ -172,8 +172,8 @@ EsNumero <- function(cadena) {
 #' EsNumTelefono("1234567890")
 EsNumTelefono <- function(tel) {
   if (EsVacio(tel)) return(FALSE)
-  tel_limpio <- gsub("[^0-9]", "", tel)
-  grepl("^3[0-9]{9}$", tel_limpio)
+  # Solo se retiran separadores: una letra dentro del numero lo invalida
+  grepl("^(\\+?57)?3[0-9]{9}$", gsub("[[:space:]().-]", "", tel))
 }
 
 
@@ -188,11 +188,31 @@ EsNumTelefono <- function(tel) {
 #' EsEmail("sin_arroba.com")
 EsEmail <- function(email) {
   if (EsVacio(email)) return(FALSE)
-  grepl(
-    "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
-    trimws(email),
-    perl = TRUE
-  )
+  # Sin puntos seguidos ni al borde, y sin guiones al borde de cada parte del dominio
+  usuario <- "[A-Za-z0-9_%+'-]+(\\.[A-Za-z0-9_%+'-]+)*"
+  dominio <- "([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}"
+  grepl(paste0("^", usuario, "@", dominio, "$"), trimws(email), perl = TRUE)
+}
+
+
+#' Digito de verificacion de un NIT
+#'
+#' Calcula el digito segun el modulo 11 de la DIAN.
+#'
+#' @param nit Vector con NIT de hasta 15 cifras, sin puntos ni digito de verificacion.
+#' @return Vector de texto con el digito; NA si el NIT no es valido.
+#' @export
+#' @examples
+#' DigitoVerificacion("800197268")
+DigitoVerificacion <- function(nit) {
+  pesos <- c(3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71)
+  if (is.numeric(nit)) nit <- format(nit, scientific = FALSE, digits = 15, trim = TRUE)
+  vapply(as.character(nit), function(x) {
+    if (!grepl("^[0-9]{1,15}$", x)) return(NA_character_)
+    cifras <- rev(as.numeric(strsplit(x, "")[[1]]))
+    residuo <- sum(cifras * pesos[seq_along(cifras)]) %% 11
+    as.character(if (residuo > 1) 11 - residuo else residuo)
+  }, character(1), USE.NAMES = FALSE)
 }
 
 

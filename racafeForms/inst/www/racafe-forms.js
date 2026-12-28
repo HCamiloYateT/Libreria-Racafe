@@ -542,3 +542,23 @@
   });
   $(function () { $(".control-sidebar .rf-select select").each(function () { remember({ target: this }); }); });
 }(window.jQuery));
+
+/* Aviso corporativo de copia con texto propio, a partir del resultado real del portapapeles. */
+(function ($) {
+  "use strict";
+  if ($.data(document, "rfCopyNotice")) return;
+  $.data(document, "rfCopyNotice", true);
+  $(document).on("shiny:inputchanged.rfCopyNotice", function (event) {
+    if (!/_copy_result$/.test(event.name || "") || !event.value) return;
+    var button = document.getElementById(event.name.replace(/_copy_result$/, ""));
+    if (!button || !button.dataset.rfCopied) return;
+    var type = event.value.success ? "success" : "error";
+    var notice = $("<div>", { "class": "rf-notify rf-notify--" + type, "data-rf-type": type,
+      role: type === "error" ? "alert" : "status" }).append(
+      $("<i>", { "class": "fas " + (type === "error" ? "fa-circle-xmark" : "fa-circle-check"), "aria-hidden": "true" }),
+      $("<div>", { "class": "rf-notify-content" }).append($("<strong>", { "class": "rf-notify-title",
+        text: type === "error" ? "No fue posible copiar" : button.dataset.rfCopied }),
+        type === "error" ? $("<p>", { "class": "rf-notify-text", text: "Revise los permisos del portapapeles." }) : null));
+    Shiny.notifications.show({ html: notice.prop("outerHTML"), duration: 5000 });
+  });
+}(window.jQuery));

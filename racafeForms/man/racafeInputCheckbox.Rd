@@ -12,7 +12,8 @@ racafeInputCheckbox(
   required = FALSE,
   help = NULL,
   disabled = FALSE,
-  error = NULL
+  error = NULL,
+  label_hidden = FALSE
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ racafeInputCheckbox(
 \item{ns}{Namespace.}
 
 \item{required, help, disabled, error}{Obligatoriedad, ayuda, deshabilitado y error del campo.}
+
+\item{label_hidden}{Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.}
 }
 \value{
 Componente de entrada Shiny para incluir en la UI; su valor está disponible en \code{input$id}.

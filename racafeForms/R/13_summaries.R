@@ -33,6 +33,57 @@ racafeSummaryTable <- function(data, caption = NULL, empty = "Sin registros", di
           class = if (is.numeric(data[[j]])) "rf-table-number", cells[[j]][[i]]))))))))
 }
 
+#' Tabla de filas con texto, campos y otros componentes
+#' @param headers Textos de los encabezados.
+#' @param rows Lista de filas; cada fila es una lista con una celda por encabezado. Las celdas
+#'   admiten texto, que se escapa, o etiquetas de Shiny como campos e insignias.
+#' @param numbered Agregar una primera columna con el consecutivo.
+#' @param align Alineación por columna: left, center o right; un solo valor se aplica a todas.
+#' @param wrap Posiciones de las columnas con texto largo, que pueden ocupar varias líneas.
+#'   Las demás se mantienen en una sola y la tabla se desplaza si no cabe.
+#' @param caption Título accesible opcional.
+#' @param empty Texto mostrado cuando no hay filas.
+#' @return Contenedor de tabla con borde solo en el encabezado y filas de igual alto.
+#' @details Use label_hidden = TRUE en los campos: el encabezado ya los nombra a la vista.
+#'   Para mostrar un data.frame sin componentes use racafeSummaryTable.
+#' @examples
+#' racafeTable(c("Documento", "Incluir"), align = c("left", "center"), wrap = 1L, rows = list(
+#'   list("RUT", racafeInputCheckbox("rut", "Incluir RUT", label_hidden = TRUE))))
+#' @export
+racafeTable <- function(headers, rows, numbered = TRUE, align = "left", wrap = NULL, caption = NULL,
+                        empty = "Sin registros") {
+  if (!is.character(headers) || !length(headers) || anyNA(headers)) {
+    stop("headers debe contener los encabezados.", call. = FALSE)
+  }
+  .rf_flag(numbered, "numbered")
+  if (!length(align) %in% c(1L, length(headers)) || !all(align %in% c("left", "center", "right"))) {
+    stop("align debe ser left, center o right, uno o uno por encabezado.", call. = FALSE)
+  }
+  if (!is.list(rows) || !all(vapply(rows, function(row) {
+    is.list(row) && !inherits(row, "shiny.tag") && length(row) == length(headers)
+  }, logical(1)))) stop("Cada fila debe ser una lista con una celda por encabezado.", call. = FALSE)
+  if (!length(rows)) return(racafeFormMessage(empty, "empty"))
+  classes <- paste0("rf-cell--", rep_len(align, length(headers)),
+                    ifelse(seq_along(headers) %in% wrap, " rf-cell--wrap", ""))
+  if (numbered) {
+    headers <- c("#", headers)
+    classes <- c("rf-cell--center", classes)
+    rows <- Map(c, seq_along(rows), rows)
+  }
+  cell <- function(value, class) {
+    if (is.atomic(value) && length(value) == 1L && is.na(value)) value <- ""
+    shiny::tags$td(class = class, value)
+  }
+  .rf_attach(shiny::tags$div(class = "rf-summary-table rf-form--compact", tabindex = "0", role = "region",
+    `aria-label` = caption %||% "Tabla",
+    shiny::tags$table(class = "rf-table rf-table--cells",
+      if (!is.null(caption)) shiny::tags$caption(caption),
+      shiny::tags$thead(shiny::tags$tr(Map(function(header, class) {
+        shiny::tags$th(scope = "col", class = class, header)
+      }, unname(headers), classes))),
+      shiny::tags$tbody(lapply(rows, function(row) shiny::tags$tr(unname(Map(cell, row, classes))))))))
+}
+
 #' Total monetario en una fila de etiqueta y valor
 #' @param label Etiqueta del total.
 #' @param value Valor numérico finito y escalar; no se calcula el total.

@@ -18,7 +18,8 @@ racafeInputText(
   disabled = FALSE,
   error = NULL,
   autocomplete = NULL,
-  choices = NULL
+  choices = NULL,
+  label_hidden = FALSE
 )
 }
 \arguments{
@@ -51,6 +52,8 @@ compruebe su valor en el servidor con racafeFormValidation.}
 y conserva el predeterminado de Shiny para text/password.}
 
 \item{choices}{Catálogo opcional de sugerencias de texto; no limita la validación del servidor.}
+
+\item{label_hidden}{Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.}
 }
 \value{
 Componente de entrada Shiny para incluir en la UI; su valor está disponible en \code{input$id}.

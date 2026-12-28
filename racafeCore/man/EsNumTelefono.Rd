@@ -13,7 +13,7 @@ EsNumTelefono(tel)
 Logico.
 }
 \description{
-Acepta numeros celulares de 10 digitos que inicien con 3.
+Acepta celulares de 10 digitos que inicien con 3, con o sin el indicativo 57 y con separadores.
 }
 \examples{
 EsNumTelefono("3123456789")

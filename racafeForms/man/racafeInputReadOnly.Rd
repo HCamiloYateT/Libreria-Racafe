@@ -11,7 +11,8 @@ racafeInputReadOnly(
   copyable = FALSE,
   multiline = FALSE,
   ns = NULL,
-  notify = TRUE
+  notify = TRUE,
+  label_hidden = FALSE
 )
 }
 \arguments{
@@ -24,11 +25,13 @@ La aplicación controla qué información expone.}
 
 \item{copyable}{Agregar un botón de copia directa.}
 
-\item{notify}{Mostrar la notificación automática del resultado de la copia.}
-
 \item{multiline}{Mostrar varias líneas.}
 
 \item{ns}{Función namespace del módulo.}
+
+\item{notify}{Mostrar la notificación automática de la copia; un texto personaliza el mensaje de éxito.}
+
+\item{label_hidden}{Ocultar a la vista la etiqueta y el texto "Solo lectura".}
 }
 \value{
 Campo readonly, seleccionable y enfocable. La copia informa su resultado

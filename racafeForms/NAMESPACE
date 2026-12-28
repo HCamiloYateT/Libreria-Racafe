@@ -75,3 +75,8 @@ export(racafeTabs)
 export(racafeDisclosure)
 
 export(racafeSelectSelection)
+export(racafeConfirmAction)
+export(racafeRuleDocument)
+export(racafeRuleEmail)
+export(racafeRulePhone)
+export(racafeTable)

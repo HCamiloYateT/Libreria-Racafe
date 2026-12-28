@@ -42,14 +42,17 @@ racafeForm <- function(..., size = c("compact", "normal", "comfortable"), border
 #' @param title Titulo opcional del grupo.
 #' @param divider Separador automático entre este grupo y el siguiente, sin duplicar el footer.
 #' @param variant plain, soft o bordered; NULL conserva el grupo anterior sin superficie.
+#' @param spaced Separar el grupo de los campos anteriores.
 #' @return Etiqueta HTML `section` con los campos y el título opcional.
 #' @examples
 #' racafeFormGroup(title = "Contacto", variant = "soft", racafeInputText("correo", "Correo"))
 #' @export
-racafeFormGroup <- function(..., title = NULL, divider = TRUE, variant = NULL) {
+racafeFormGroup <- function(..., title = NULL, divider = TRUE, variant = NULL, spaced = FALSE) {
   .rf_flag(divider, "divider")
+  .rf_flag(spaced, "spaced")
   if (!is.null(variant)) variant <- match.arg(variant, c("plain", "soft", "bordered"))
   .rf_attach(shiny::tags$section(class = paste("rf-form-group", if (divider) "rf-form-group--divider",
+    if (spaced) "rf-form-group--spaced",
     if (!is.null(variant)) paste0("rf-surface--", variant)),
     if (!is.null(title)) .rf_heading(title, "rf-group-title", "h4"), ...))
 }
@@ -112,18 +115,22 @@ racafeFormFooter <- function(..., help = NULL, align = c("right", "left", "cente
 #' @param details Detalles técnicos opcionales, explícitos y escapados; nunca se añaden desde errores automáticamente.
 #' @param size compact, normal o comfortable.
 #' @param icon Nombre Font Awesome o etiqueta; NULL omite el icono.
+#' @param flush Quitar el margen lateral para alinear el mensaje con el contenido vecino.
 #' @return Etiqueta HTML accesible con el mensaje, estado y detalles opcionales.
 #' @examples
 #' racafeFormMessage("Procesando", "loading", size = "compact", icon = "clock")
 #' @export
 racafeFormMessage <- function(text, type = c("info", "success", "warning", "error", "muted", "loading", "empty"),
-                                details = NULL, size = c("compact", "normal", "comfortable"), icon = NULL) {
+                                details = NULL, size = c("compact", "normal", "comfortable"), icon = NULL,
+                                flush = FALSE) {
   size <- match.arg(size)
+  .rf_flag(flush, "flush")
   if (identical(type, "e")) type <- "error"
   type <- match.arg(type)
   if (!is.null(details)) details <- .rf_scalar(unclass(details), "details", empty = TRUE)
   container <- if (is.null(details)) shiny::tags$p else shiny::tags$div
-  .rf_attach(container(class = paste("rf-message", paste0("rf-message--", type), paste0("rf-message--", size)),
+  .rf_attach(container(class = paste("rf-message", paste0("rf-message--", type), paste0("rf-message--", size),
+                                         if (flush) "rf-message--flush"),
     role = if (type %in% c("error", "warning")) "alert" else "status",
     `aria-live` = if (type == "error") "assertive" else "polite",
     `aria-busy` = if (type == "loading") "true", .rf_icon(icon), text,

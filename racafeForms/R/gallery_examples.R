@@ -18,6 +18,10 @@
     racafeShowValidation = "Presenta junto a los campos el resultado obtenido con racafeValidateForm().",
     racafeFormValidation = "Crea un validador por formulario y sesión; validate() comprueba y presenta los errores.",
     racafeResetValidation = "Limpia los errores y el estado de intento del validador; no borra los valores.",
+    racafeRuleDocument = "Regla para NIT, CC, CE y pasaporte según el campo que contiene el tipo.",
+    racafeRuleEmail = "Regla de formato de correo para racafeFormValidation().",
+    racafeRulePhone = "Regla de celular colombiano o internacional para racafeFormValidation().",
+    racafeConfirmAction = "Confirma una acción y la ejecuta una sola vez con los datos fijados al preguntar.",
     racafeDownloadHandler = "Registra una descarga que valida los campos antes de generar el archivo.",
     racafeCopyText = "Solicita copiar texto desde el servidor; el resultado depende del permiso del navegador.",
     racafeCopyImage = "Solicita copiar una imagen accesible por URL; requiere soporte y permiso del navegador.",
@@ -151,6 +155,9 @@
       ui <- sub('))', '), racafeForms::racafeButtonCancel("reset"))', ui, fixed = TRUE)
       server <- paste0(server, '\n', observe('racafeForms::racafeResetValidation(validation)', "reset"))
     }
+  }
+  if (name %in% c("racafeRuleDocument", "racafeRuleEmail", "racafeRulePhone", "racafeConfirmAction")) {
+    server <- parts$server
   }
   if (name == "racafeResetForm") {
     ui <- paste0('racafeForms::racafeForm(id = "form", variant = "plain",\n  ', field, ',\n  ', button, ')')

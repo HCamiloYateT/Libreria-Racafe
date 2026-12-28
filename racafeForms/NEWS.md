@@ -1,3 +1,15 @@
+# 0.9.0 — Formularios de terceros
+
+- Añade `racafeRuleDocument()`, `racafeRuleEmail()` y `racafeRulePhone()` para NIT con dígito de verificación, CC, CE,
+  pasaporte, correo y celular.
+- Añade `racafeTable()`, tabla numerada que admite campos y otros componentes en sus celdas.
+- Añade `racafeConfirmAction()`, que confirma y ejecuta una acción una sola vez.
+- `racafeFormValidation(live = TRUE)` muestra los errores al digitar.
+- `label_hidden` oculta la etiqueta en los campos de texto, numérico, casilla y solo lectura.
+- `racafeCopyButton()` y `racafeInputReadOnly()` admiten un mensaje propio en `notify`.
+- Añade `flush` a `racafeFormMessage()` y `spaced` a `racafeFormGroup()`.
+- Requiere racafeCore 1.1.0.
+
 ## Galería con identidad Racafé (sin publicar)
 
 - Añade logo local, colores corporativos y layout de dos columnas adaptable a móvil.

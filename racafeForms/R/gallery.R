@@ -26,14 +26,15 @@ racafeFormsGallery <- function() {
     Botones = c("racafeButton", "racafeButtonSave", "racafeButtonCancel", "racafeButtonDelete", "racafeButtonDownload"),
     Contenedores = c("racafePanel", "racafeCard", "racafeMetric", "racafeMetricGrid", "racafeStack"),
     "Informaci\u00f3n" = c("racafeInfoItem", "racafeInfoGrid", "racafeFormMessage", "racafeStatusBadge",
-      "racafeSummaryTable",
+      "racafeSummaryTable", "racafeTable",
       "racafeMoneyTotal", "racafeNoticeList", "racafeDataBadge", "racafeDetailSection", "racafeDateLabel"),
     Modales = c("racafeModal", "racafeModalFooter", "racafeConfirmation", "racafeModalDetail"),
-    Notificaciones = c("racafeAlert", "racafeConfirm", "racafeNotify", "racafeRemoveNotify"),
+    Notificaciones = c("racafeAlert", "racafeConfirm", "racafeConfirmAction", "racafeNotify", "racafeRemoveNotify"),
     Acciones = c("racafeActionBar", "racafeUpdateSelect", "racafeUpdateNumeric", "racafeUpdateDate",
       "racafeUpdateDateRange", "racafeUpdateSwitch", "racafeUpdateButton", "racafeEnable", "racafeDisable",
       "racafeToggle", "racafeUpdateEnabled", "racafeResetForm", "racafeValidateForm", "racafeShowValidation",
-      "racafeFormValidation", "racafeResetValidation", "racafeDownloadHandler", "racafeCopyButton",
+      "racafeFormValidation", "racafeResetValidation", "racafeRuleDocument", "racafeRuleEmail", "racafeRulePhone",
+      "racafeDownloadHandler", "racafeCopyButton",
       "racafeCopyText", "racafeCopyImage"),
     Recursos = c("racafeFormsDependencies", "racafeSharedAssets", "racafeFormsGallery"),
     `Formulario completo` = "Formulario completo")
@@ -98,6 +99,8 @@ racafeFormsGallery <- function() {
     racafeChecklist = 'racafeForms::racafeChecklist("value", c(a = "Revisar", b = "Confirmar"), ns = ns)',
     racafeStack = 'racafeForms::racafeStack(racafeForms::racafeCard("Primera"), racafeForms::racafeCard("Segunda"))',
     racafeSummaryTable = 'racafeForms::racafeSummaryTable(data.frame(Producto = "Caf\u00e9", Importe = 1234.56))',
+    racafeTable = paste0('racafeForms::racafeTable(c("Documento", "Incluir"), wrap = 1L, rows = list(\n',
+      '  list("RUT", racafeForms::racafeInputCheckbox("value", "Incluir RUT", label_hidden = TRUE, ns = ns))))'),
     racafeMoneyTotal = 'racafeForms::racafeMoneyTotal("Total", 1234.56)',
     racafeNoticeList = 'racafeForms::racafeNoticeList(c("Coincidencia de cat\u00e1logo", "Revisar datos"), "warning")',
     racafeInfoItem = 'racafeForms::racafeInfoItem("Cuenta", "Cliente de demostraci\u00f3n")',
@@ -195,6 +198,22 @@ racafeFormsGallery <- function() {
       'shiny::observeEvent(input$date, {',
       '  result <- racafeForms::racafeValidateForm(input, example_ui(session$ns))',
       '  if (isTRUE(validation$attempted())) racafeForms::racafeShowValidation(session, result)', '})', sep = "\n")
+  }
+  rules <- c(racafeRuleDocument = 'racafeForms::racafeRuleDocument("type")',
+             racafeRuleEmail = 'racafeForms::racafeRuleEmail()', racafeRulePhone = 'racafeForms::racafeRulePhone()')
+  if (name %in% names(rules)) {
+    type <- name == "racafeRuleDocument"
+    control <- paste0('shiny::tagList(\n',
+      if (type) '  racafeForms::racafeInputSelect("type", "Tipo", c("NIT", "CC"), empty = FALSE, ns = ns),\n',
+      '  racafeForms::racafeInputText("value", "Dato", ns = ns))')
+    server <- paste0('validation <- racafeForms::racafeFormValidation(input,\n  list(value = list()',
+      if (type) ', type = list(kind = "select")', '), session,\n  rules = list(value = ', rules[[name]], '), live = TRUE)')
+  }
+  if (name == "racafeConfirmAction") {
+    control <- 'racafeForms::racafeButton("open", "Guardar", ns = ns)'
+    server <- paste0('save <- racafeForms::racafeConfirmAction("confirm", function(data) {\n',
+      '  racafeForms::racafeNotify(session, "Guardado", data, type = "success")\n}, session = session)\n',
+      'shiny::observeEvent(input$open, {\n  save("Registro 1", "Guardar", "\u00bfConfirmar guardado?")\n})')
   }
   if (name %in% c("racafeConfirmation", "racafeModalDetail")) {
     control <- 'racafeForms::racafeButton("open", "Confirmar con resumen", ns = ns)'

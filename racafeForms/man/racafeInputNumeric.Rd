@@ -22,7 +22,8 @@ racafeInputNumeric(
   disabled = FALSE,
   required = FALSE,
   help = NULL,
-  error = NULL
+  error = NULL,
+  label_hidden = FALSE
 )
 }
 \arguments{
@@ -55,6 +56,8 @@ racafeInputNumeric(
 \item{help}{Ayuda opcional del campo.}
 
 \item{error}{Mensaje de validación opcional.}
+
+\item{label_hidden}{Ocultar la etiqueta a la vista; sigue disponible para lectores de pantalla y mensajes.}
 }
 \value{
 Componente de entrada Shiny para incluir en la UI; su valor está disponible en \code{input$id}.
