@@ -135,9 +135,9 @@ test_that("cuerpos personalizados conservan identidad, orden y escape seguro", {
     categoria = "Creación de terceros",
     bloques = list(
       list(tipo = "saludo", nombre = "Ana <script>"),
-      list(tipo = "parrafo", texto = "Complete la información solicitada."),
+      list(tipo = "parrafo", texto = "Complete la información solicitada en **Enviar <b>**."),
       list(tipo = "boton", etiqueta = "Abrir solicitud", enlace = "https://example.org/?a=1&b=2"),
-      list(tipo = "lista", titulo = "Documentos requeridos:", items = c("RUT", "Certificado <vigente>")),
+      list(tipo = "lista", titulo = "Documentos requeridos:", items = c("**RUT**", "Certificado <vigente>")),
       list(tipo = "destacado", texto = "Vigencia: hoy")
     )
   )
@@ -147,6 +147,8 @@ test_that("cuerpos personalizados conservan identidad, orden y escape seguro", {
   expect_match(mail$html, "Ana &lt;script&gt;", fixed = TRUE)
   expect_match(mail$html, "Certificado &lt;vigente&gt;", fixed = TRUE)
   expect_match(mail$html, "a=1&amp;b=2", fixed = TRUE)
+  expect_match(mail$html, "<strong>Enviar &lt;b&gt;</strong>", fixed = TRUE)
+  expect_match(mail$html, "<strong>RUT</strong>", fixed = TRUE)
   expect_lt(regexpr("Complete la información", mail$html, fixed = TRUE),
             regexpr("Abrir solicitud", mail$html, fixed = TRUE))
   expect_lt(regexpr("Abrir solicitud", mail$html, fixed = TRUE),

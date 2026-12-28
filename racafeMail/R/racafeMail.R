@@ -19,7 +19,8 @@
 #' @param config Objeto creado por racafeMailConfig().
 #' @param plantilla invitacion, otp, notificacion, confirmacion, asignacion_crm o personalizado.
 #' @param datos Lista nombrada. La plantilla personalizado recibe asunto, preencabezado,
-#'   categoría opcional y una lista ordenada de bloques seguros; no se acepta HTML crudo.
+#'   categoría opcional y una lista ordenada de bloques seguros; los párrafos y listas admiten
+#'   **negritas** y no se acepta HTML crudo.
 #' @param archivo Archivo de preview. No debe reemplazar recursos del paquete ni credenciales.
 #' @param overwrite Permitir reemplazar un preview existente, FALSE por defecto.
 #' @param para Una dirección de destinatario, sin listas ni cabeceras.
@@ -145,6 +146,8 @@ NULL
   .rmail_read(config$ruta, file.path(tipo, paste0(nombre, ".html")))
 }
 .rmail_escape <- function(x) as.character(htmltools::htmlEscape(.rmail_scalar(x, empty = TRUE), attribute = TRUE))
+# Solo **texto** genera marcado, y se aplica después de escapar el contenido ----
+.rmail_texto <- function(x) gsub("\\*\\*(.+?)\\*\\*", "<strong>\\1</strong>", .rmail_escape(x), perl = TRUE)
 
 # Sustitución de una sola pasada: los datos nunca se vuelven a interpretar como marcadores ----
 .rmail_fill <- function(template, values) {
@@ -213,19 +216,19 @@ NULL
     }
     if (tipo == "parrafo") {
       return(paste0('<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;">',
-                    .rmail_escape(bloque$texto), "</p>"))
+                    .rmail_texto(bloque$texto), "</p>"))
     }
     if (tipo == "boton") {
       return(paste0('<p style="font-family:Arial,sans-serif;margin:20px 0;">',
                     '<a href="', .rmail_escape(.rmail_url(bloque$enlace)),
                     '" style="display:inline-block;padding:12px 18px;border-radius:4px;color:#fff;',
-                    'text-decoration:none;font-weight:700;background:', config$color, ';">',
+                    'text-decoration:none;font-size:14px;font-weight:700;background:', config$color, ';">',
                     .rmail_escape(bloque$etiqueta), "</a></p>"))
     }
     if (tipo == "lista") {
       items <- .rmail_vector(bloque$items, "items")
       contenido <- paste0('<li style="margin:0 0 6px 0;">',
-                          vapply(items, .rmail_escape, character(1)), "</li>", collapse = "")
+                          vapply(items, .rmail_texto, character(1)), "</li>", collapse = "")
       return(paste0('<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;margin-bottom:8px;">',
                     .rmail_escape(bloque$titulo), '</p><ul style="font-family:Arial,sans-serif;font-size:14px;',
                     'line-height:1.5;margin:0 0 20px 20px;padding:0;">', contenido, "</ul>"))
