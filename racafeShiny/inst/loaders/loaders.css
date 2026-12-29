@@ -14,3 +14,47 @@
 @keyframes rsh-loader-spin {to {transform:rotate(360deg);}}
 @keyframes rsh-loader-pulse {0%,100% {transform:scale(.5);opacity:.4;}50% {transform:scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce) {.rsh-loader-card .rsh-loader-spinner {animation:none;}}
+
+/* Tarjeta animada. El sello y el texto conservan su posición durante la espera. */
+.rsh-loader-card.rsh-animado {
+  width: 352px;
+  max-height: calc(100vh - 32px);
+  min-height: 0;
+  overflow: auto;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 28px 24px 24px;
+  border: 2px solid #102e3b;
+  border-radius: 32px;
+  box-shadow: 0 18px 48px rgba(9, 35, 48, .18), 0 3px 9px rgba(9, 35, 48, .10);
+  text-align: center;
+  font-family: inherit;
+  color: #102e3b;
+}
+.rsh-animado picture { display: block; max-width: 100%; flex: none; }
+.rsh-animado .rsh-loader-logo { display: block; max-height: 40vh; height: auto; width: var(--rsh-image-size); }
+.rsh-animado .rsh-loader-logo[hidden] { display: none; }
+.rsh-animado .rsh-accion {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  font-size: 18px;
+  font-weight: 600;
+}
+.rsh-puntos { display: inline-flex; margin-left: -.18em; }
+.rsh-puntos span { animation: rsh-dot 1.35s ease-in-out infinite; }
+.rsh-puntos span:nth-child(2) { animation-delay: .18s; }
+.rsh-puntos span:nth-child(3) { animation-delay: .36s; }
+@keyframes rsh-dot { 0%, 70%, 100% { opacity: .22; } 30% { opacity: 1; } }
+.rsh-animado .rsh-tiempo {
+  max-width: 100%;
+  padding: 12px 10px 0;
+  border-top: 1px solid #dae1e4;
+  color: #526470;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rsh-tiempo span { font-variant-numeric: tabular-nums; font-weight: 600; color: #102e3b; }
+@media (prefers-reduced-motion: reduce) {
+  .rsh-puntos span { animation: none; }
+}

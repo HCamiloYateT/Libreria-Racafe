@@ -57,20 +57,98 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
       `data-rsh-fallback` = .rsh_loader_logo),
     shiny::tags$p(class = "rsh-loader-text", htmltools::HTML(text)),
     shiny::tags$span(class = "rsh-loader-spinner", `aria-hidden` = "true"))
+  .rsh_loader_preset(card, if (type == "inicio") "#e5e7e9" else "rgba(255,255,255,0.65)")
+}
+
+.rsh_loader_preset <- function(card, color) {
   # La lista preloader de bs4Dash se serializa dentro de un literal JavaScript.
   safe <- as.character(card)
   safe <- gsub("'", "&#39;", safe, fixed = TRUE)
   safe <- gsub(intToUtf8(92L), "&#92;", safe, fixed = TRUE)
   safe <- gsub(intToUtf8(13L), "&#13;", safe, fixed = TRUE)
   list(html = htmltools::attachDependencies(htmltools::HTML(safe), .rsh_loader_dependency()),
-       color = if (type == "inicio") "#e5e7e9" else "rgba(255,255,255,0.65)")
+       color = color)
+}
+
+# Preloaders animados ----
+.rsh_gifs <- c(
+  inicio = "loading_initial", general = "loading_general", modulo = "loading_module", consultar = "querying_data",
+  actualizar = "updating_data", procesar = "processing_data", calculando = "calculating", validar = "validating_data",
+  guardar = "saving_data", cargar = "uploading_file", descargar = "downloading_file", generar = "generating_document",
+  enviar = "sending_email", ia = "executing_ai", sincronizar = "synchronizing_data"
+)
+
+.rsh_acciones <- c(
+  "Inicializando aplicación", "Cargando", "Cargando módulo", "Consultando información", "Actualizando información",
+  "Procesando información", "Realizando cálculos", "Validando información", "Guardando información", "Cargando archivo",
+  "Descargando archivo", "Generando documento", "Enviando correo electrónico", "Ejecutando inteligencia artificial",
+  "Sincronizando información"
+)
+
+#' Tarjeta animada para Shiny, bs4Dash y waiter
+#' @param gif Número del 1 al 15, clave, nombre base del WebP o ruta local o HTTPS a un GIF o WebP.
+#' @param text Texto plano. NULL usa la acción del catálogo. Los puntos suspensivos se añaden automáticamente.
+#' @param tiempo Mostrar el tiempo transcurrido desde la aparición de la tarjeta.
+#' @param size Ancho y alto de la imagen en píxeles.
+#' @return Lista html/color para bs4Dash, racafeLoaderUI o racafeLoader.
+#' @details Claves en orden del 01 al 15: inicio, general, modulo, consultar, actualizar, procesar,
+#'   calculando, validar, guardar, cargar, descargar, generar, enviar, ia y sincronizar.
+#'   Los WebP de 128 px son locales. Para otra resolución indique una ruta explícita.
+#'   Incluya racafeLoaderUI en el cuerpo de la página para cargar los recursos.
+#' @examples
+#' racafePreloaderAnimado("sincronizar", "Sincronizando pedidos", tiempo = TRUE)
+#' racafePreloaderAnimado(14)
+#' @export
+racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE, size = 96) {
+  .rsh_loader_flag(tiempo, "tiempo")
+  if (!is.numeric(size) || length(size) != 1L || !is.finite(size) || size <= 0) {
+    stop("size debe ser un número positivo.", call. = FALSE)
+  }
+  if (is.numeric(gif)) gif <- as.character(gif)
+  gif <- .rsh_loader_scalar(gif, "gif")
+  indice <- match(gif, names(.rsh_gifs))
+  if (is.na(indice)) indice <- match(gif, .rsh_gifs)
+  if (grepl("^(0?[1-9]|1[0-5])$", gif)) indice <- as.integer(gif)
+  carpeta <- paste0(dirname(.rsh_loader_logo), "/preloaders/")
+  if (is.na(indice)) {
+    if (grepl("[[:cntrl:]]|^[[:space:]]", gif) || !grepl("[.](gif|webp)([?#].*)?$", gif, ignore.case = TRUE) ||
+        (grepl("^([a-zA-Z][a-zA-Z0-9+.-]*:|//)", gif) && !startsWith(gif, "https://"))) {
+      stop("gif debe ser una clave, un número del 1 al 15 o una ruta GIF o WebP válida.", call. = FALSE)
+    }
+    src <- gif
+    if (is.null(text)) text <- "Cargando"
+  } else {
+    src <- paste0(carpeta, .rsh_gifs[[indice]], ".webp")
+    if (is.null(text)) text <- .rsh_acciones[[indice]]
+  }
+  text <- sub("([.]{3}|…)+$", "", trimws(.rsh_loader_scalar(text, "text")))
+  text <- .rsh_loader_scalar(trimws(text), "text")
+  fijo <- paste0(carpeta, "sello.png")
+  tags <- shiny::tags
+  card <- tags$div(class = "rsh-loader-card rsh-animado",
+                   tags$picture(tags$source(media = "(prefers-reduced-motion: reduce)", srcset = fijo),
+                                tags$img(class = "rsh-loader-logo", src = src, alt = "", width = size, height = size,
+                                         style = paste0("--rsh-image-size:", size, "px;"),
+                                         `data-rsh-fallback` = fijo)),
+                   tags$div(class = "rsh-accion", role = "status", `aria-live` = "polite", text,
+                            tags$span(class = "rsh-puntos", `aria-hidden` = "true",
+                                      tags$span("."), tags$span("."), tags$span("."))),
+                   if (tiempo) tags$div(class = "rsh-tiempo", role = "timer", `aria-live` = "off",
+                                        "Tiempo transcurrido ", tags$span("00:00")))
+  .rsh_loader_preset(card, "rgba(255,255,255,0.65)")
+}
+
+.rsh_validar_preset <- function(x) {
+  if (!is.list(x) || !inherits(x$html, "html") || !is.character(x$color) || length(x$color) != 1L) {
+    stop("Use el resultado de racafePreloaderAnimado() o racafePreloader().", call. = FALSE)
+  }
 }
 
 #' Instalar loaders de inicio y actividad en el navegador
 #' @param startup Mostrar el loader hasta el primer evento idle de Shiny.
 #' @param busy Mostrarlo durante los ciclos busy/idle de Shiny.
 #' @param triggers Vector de IDs de botones que lo muestran inmediatamente al pulsar.
-#'   Nombre cada elemento con cualquiera de las doce operaciones; admite nombres repetidos.
+#'   Nombre cada elemento con una operación o clave de animaciones; admite nombres repetidos.
 #' @param ns Función namespace opcional para IDs locales de triggers.
 #' @inheritParams racafePreloader
 #' @return Recursos y configuración UI; incluya una vez en el body de la aplicación.
@@ -86,8 +164,10 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
 #' @export
 #' @param input_scope Selector CSS optativo de controles que activan el loader antes del envío.
 #' @param confirm_input Input con observador R que confirma el ciclo del loader anticipado.
+#' @param animaciones Lista nombrada de tarjetas. inicio controla el arranque y calculando el estado busy.
 racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NULL, logo = NULL,
-                            show_logo = TRUE, input_scope = NULL, confirm_input = NULL) {
+                            show_logo = TRUE, input_scope = NULL, confirm_input = NULL,
+                            animaciones = NULL) {
   .rsh_loader_flag(startup, "startup")
   .rsh_loader_flag(busy, "busy")
   .rsh_loader_flag(show_logo, "show_logo")
@@ -103,19 +183,30 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
   if (!is.null(input_scope) && is.null(confirm_input)) {
     stop("input_scope requiere confirm_input con un observador de servidor.", call. = FALSE)
   }
+  if (!is.null(animaciones)) {
+    claves <- names(animaciones)
+    if (!is.list(animaciones) || is.null(claves) || anyNA(claves) || anyDuplicated(claves) ||
+        any(!grepl("^[a-zA-Z][a-zA-Z0-9_-]*$", claves))) {
+      stop("animaciones debe ser una lista con claves válidas y únicas.", call. = FALSE)
+    }
+    lapply(animaciones, .rsh_validar_preset)
+  }
+  operaciones <- union(.rsh_loader_types(), names(animaciones))
   types <- names(triggers)
   if (is.null(types)) types <- rep("calculando", length(triggers))
   if (anyNA(types)) stop("Variante de trigger no válida.", call. = FALSE)
   types[!nzchar(types)] <- "calculando"
-  if (any(!types %in% .rsh_loader_types())) stop("Variante de trigger no válida.")
+  if (any(!types %in% operaciones)) stop("Variante de trigger no válida.")
   if (!is.null(ns)) triggers <- vapply(triggers, function(id) {
     if (startsWith(id, ns(""))) id else ns(id)
   }, character(1))
   config <- shiny::tags$div(class = "rsh-loader-config", hidden = "hidden",
     `data-input-scope` = input_scope, `data-confirm-input` = confirm_input,
     `data-startup` = tolower(as.character(startup)), `data-busy` = tolower(as.character(busy)),
-    lapply(.rsh_loader_types(), function(type) {
-      shiny::tags$template(`data-rsh-type` = type, racafePreloader(type, logo = logo, show_logo = show_logo)$html)
+    lapply(operaciones, function(type) {
+      tarjeta <- animaciones[[type]]
+      if (is.null(tarjeta)) tarjeta <- racafePreloader(type, logo = logo, show_logo = show_logo)
+      shiny::tags$template(`data-rsh-type` = type, tarjeta$html)
     }),
     lapply(seq_along(triggers), function(i) {
       shiny::tags$span(`data-rsh-trigger` = triggers[[i]], `data-rsh-type` = types[[i]])
@@ -126,6 +217,7 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
 
 #' Crear un objeto waiter con presentación corporativa
 #' @inheritParams racafePreloader
+#' @param preloader Tarjeta de racafePreloaderAnimado o racafePreloader. Tiene prioridad sobre type, text y logo.
 #' @param session Sesión Shiny, incluida la sesión de un módulo.
 #' @param id ID local opcional del contenedor a cubrir; NULL cubre la pantalla.
 #' @param ns Namespace opcional; por defecto utiliza session$ns para el contenedor.
@@ -138,9 +230,10 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
 #'   loader$update(racafePreloader("calculando", text = "Nuevo mensaje")$html).
 #' @export
 racafeLoader <- function(session = shiny::getDefaultReactiveDomain(), type = "inicio", text = NULL,
-                         logo = NULL, id = NULL, ns = NULL, show_logo = TRUE) {
+                         logo = NULL, id = NULL, ns = NULL, show_logo = TRUE, preloader = NULL) {
   if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
-  preset <- racafePreloader(type, text, logo, show_logo)
+  preset <- if (is.null(preloader)) racafePreloader(type, text, logo, show_logo) else preloader
+  .rsh_validar_preset(preset)
   if (!is.null(id)) {
     id <- .rsh_loader_scalar(id, "id")
     if (is.null(ns)) ns <- session$ns

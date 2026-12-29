@@ -11,7 +11,8 @@ racafeLoader(
   logo = NULL,
   id = NULL,
   ns = NULL,
-  show_logo = TRUE
+  show_logo = TRUE,
+  preloader = NULL
 )
 }
 \arguments{
@@ -29,6 +30,8 @@ generar, descargar, validar, importar, eliminar o sincronizar.}
 \item{ns}{Namespace opcional; por defecto utiliza session$ns para el contenedor.}
 
 \item{show_logo}{Mostrar el logotipo; FALSE lo oculta explícitamente.}
+
+\item{preloader}{Tarjeta de racafePreloaderAnimado o racafePreloader. Tiene prioridad sobre type, text y logo.}
 }
 \value{
 Objeto racafe_loader que encapsula waiter::Waiter con métodos show(), hide() y update(html).
@@ -38,9 +41,9 @@ Crear un objeto waiter con presentación corporativa
 }
 \details{
 Incluya racafeLoaderUI en la UI. En trabajo síncrono, show seguido de un
-cálculo bloqueante puede no enviarse a tiempo: utilice triggers o busy en la UI.
-Proteja el cierre con on.exit(loader$hide(), add = TRUE) en una función o un
-tryCatch con finally. En trabajo asíncrono cierre en ambas ramas de la promesa.
-No comparta el objeto entre sesiones. Para actualizar el texto use
-loader$update(racafePreloader("calculando", text = "Nuevo mensaje")$html).
+  cálculo bloqueante puede no enviarse a tiempo: utilice triggers o busy en la UI.
+  Proteja el cierre con on.exit(loader$hide(), add = TRUE) en una función o un
+  tryCatch con finally. En trabajo asíncrono cierre en ambas ramas de la promesa.
+  No comparta el objeto entre sesiones. Para actualizar el texto use
+  loader$update(racafePreloader("calculando", text = "Nuevo mensaje")$html).
 }

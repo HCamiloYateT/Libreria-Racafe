@@ -181,6 +181,85 @@ Los formatos numéricos predeterminados usan punto decimal y coma de miles: **1,
 Los valores reactivos siguen siendo numéricos; no convierta el texto formateado con
 `as.numeric()` sin retirar antes los separadores de miles. Las fechas conservan su formato.
 
+## Preloaders animados (1.7.0)
+
+`racafePreloaderAnimado(gif, text, tiempo, size)` devuelve la lista `html` y `color` compatible con bs4Dash y waiter.
+La tarjeta incluye la animación local de 128 px, una acción con puntos animados y un reloj opcional en minutos
+y segundos. Se muestra a 96 px por defecto. Con movimiento reducido se utiliza el sello fijo.
+
+### Mostrar la tarjeta al pulsar un botón
+
+```r
+tarjeta <- racafeShiny::racafePreloaderAnimado("sincronizar", "Sincronizando pedidos", tiempo = TRUE)
+
+ui <- shiny::fluidPage(
+  racafeShiny::racafeLoaderUI(startup = FALSE, busy = FALSE, triggers = c(sincronizar = "btn_sync"),
+                             animaciones = list(sincronizar = tarjeta)),
+  shiny::actionButton("btn_sync", "Sincronizar")
+)
+
+server <- function(input, output, session) {
+  shiny::observeEvent(input$btn_sync, {
+    Sys.sleep(4) # Sustituir por la operación real.
+  })
+}
+
+shiny::shinyApp(ui, server)
+```
+
+El botón necesita un observador en el servidor. La tarjeta aparece con el clic y desaparece cuando Shiny vuelve
+a estar inactivo. Los puntos y el tiempo transcurrido siguen activos durante el trabajo síncrono.
+Para usarla al arrancar, asigne la tarjeta a `inicio` en `animaciones` y active `startup`.
+La clave `calculando` controla la espera genérica si `busy = TRUE`. Las operaciones sin tarjeta conservan
+la presentación anterior. Para módulos, pase `ns = ns` e indique los IDs locales.
+
+### Catálogo local
+
+| N.º | Clave | Texto predeterminado |
+|---|---|---|
+| 01 | inicio | Inicializando aplicación |
+| 02 | general | Cargando |
+| 03 | modulo | Cargando módulo |
+| 04 | consultar | Consultando información |
+| 05 | actualizar | Actualizando información |
+| 06 | procesar | Procesando información |
+| 07 | calculando | Realizando cálculos |
+| 08 | validar | Validando información |
+| 09 | guardar | Guardando información |
+| 10 | cargar | Cargando archivo |
+| 11 | descargar | Descargando archivo |
+| 12 | generar | Generando documento |
+| 13 | enviar | Enviando correo electrónico |
+| 14 | ia | Ejecutando inteligencia artificial |
+| 15 | sincronizar | Sincronizando información |
+
+Se admite el número, la clave o el nombre base del recurso, por ejemplo `15`, `"sincronizar"` o
+`"synchronizing_data"`. Una ruta con extensión se interpreta como un archivo propio. Copie el archivo en
+`www/img/` para referenciarlo como `"img/mi-animacion.gif"`. También se admiten URL HTTPS y archivos WebP.
+Para imágenes grandes, seleccione una versión de 256 o 512 px de Compartido y use su ruta explícita.
+Los puntos se añaden automáticamente. `tiempo = FALSE` oculta el reloj.
+
+### bs4Dash, control manual y demostración
+
+En `bs4Dash::dashboardPage()`, use `preloader = racafeShiny::racafePreloaderAnimado(1)`.
+Incluya `racafeShiny::racafeLoaderUI(startup = FALSE, busy = FALSE)` en el cuerpo para cargar los recursos
+sin duplicar la espera. Con esa misma configuración puede usar un objeto manual en el servidor.
+
+```r
+espera <- racafeShiny::racafeLoader(session, preloader = tarjeta)
+espera$show()
+# Al resolver o rechazar la tarea asíncrona
+espera$hide()
+```
+
+Un cambio de tarjeta mediante `espera$update(otra_tarjeta$html)` reinicia el reloj.
+Para operaciones síncronas largas se recomienda el botón del primer ejemplo.
+Para probar los 15 estados, ejecute lo siguiente después de instalar el paquete.
+
+```r
+shiny::runApp(system.file("examples", "preloaders.R", package = "racafeShiny"))
+```
+
 ## Loaders corporativos (1.2.0)
 
 Los loaders usan `waiter`, recursos locales y el logo corporativo `logo2.png` incluido

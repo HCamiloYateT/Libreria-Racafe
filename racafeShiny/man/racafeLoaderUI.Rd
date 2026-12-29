@@ -4,25 +4,37 @@
 \alias{racafeLoaderUI}
 \title{Instalar loaders de inicio y actividad en el navegador}
 \usage{
-racafeLoaderUI(startup = TRUE, busy = TRUE, triggers = NULL, ns = NULL, logo = NULL,
-                            show_logo = TRUE, input_scope = NULL, confirm_input = NULL)
+racafeLoaderUI(
+  startup = TRUE,
+  busy = TRUE,
+  triggers = NULL,
+  ns = NULL,
+  logo = NULL,
+  show_logo = TRUE,
+  input_scope = NULL,
+  confirm_input = NULL,
+  animaciones = NULL
+)
 }
 \arguments{
-\item{input_scope}{Selector CSS optativo que activa el loader antes del envío de un input.}
-\item{confirm_input}{Input con observador R que confirma el ciclo busy/idle del loader anticipado.}
-
 \item{startup}{Mostrar el loader hasta el primer evento idle de Shiny.}
 
 \item{busy}{Mostrarlo durante los ciclos busy/idle de Shiny.}
 
 \item{triggers}{Vector de IDs de botones que lo muestran inmediatamente al pulsar.
-Nombre cada elemento con cualquiera de las doce operaciones; admite nombres repetidos.}
+Nombre cada elemento con una operación o clave de animaciones; admite nombres repetidos.}
 
 \item{ns}{Función namespace opcional para IDs locales de triggers.}
 
 \item{logo}{Ruta o URL del logotipo; NULL usa logo2.png incluido en el paquete.}
 
 \item{show_logo}{Mostrar el logotipo; FALSE lo oculta explícitamente.}
+
+\item{input_scope}{Selector CSS optativo de controles que activan el loader antes del envío.}
+
+\item{confirm_input}{Input con observador R que confirma el ciclo del loader anticipado.}
+
+\item{animaciones}{Lista nombrada de tarjetas. inicio controla el arranque y calculando el estado busy.}
 }
 \value{
 Recursos y configuración UI; incluya una vez en el body de la aplicación.
@@ -32,12 +44,12 @@ Instalar loaders de inicio y actividad en el navegador
 }
 \details{
 La activación por clic ocurre sin esperar al servidor y conserva los bindings.
-El cierre automático ocurre en idle, error de conexión o desconexión. No convierte
-tareas síncronas en asíncronas ni permite progreso intermedio mientras R está bloqueado.
-No registre botones sin acción de servidor: no producirían un ciclo busy/idle.
-Para tareas asíncronas use el objeto racafeLoader y cierre al resolver o rechazar.
-Si bs4Dash ya muestra un preloader, el automático cede para no duplicarlo.
-Se recomienda startup FALSE cuando bs4Dash controla la carga inicial.
+  El cierre automático ocurre en idle, error de conexión o desconexión. No convierte
+  tareas síncronas en asíncronas ni permite progreso intermedio mientras R está bloqueado.
+  No registre botones sin acción de servidor: no producirían un ciclo busy/idle.
+  Para tareas asíncronas use el objeto racafeLoader y cierre al resolver o rechazar.
+  Si bs4Dash ya muestra un preloader, el automático cede para no duplicarlo.
+  Se recomienda startup FALSE cuando bs4Dash controla la carga inicial.
 }
 \examples{
 racafeLoaderUI(triggers = c(actualizar = "recargar", calculando = "procesar"))

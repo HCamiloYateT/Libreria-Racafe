@@ -12,7 +12,29 @@
         style.display !== "none" && style.visibility !== "hidden" && overlay.getClientRects().length > 0;
     });
   }
+  // Un reloj por tarjeta visible. El navegador continúa mientras R está ocupado.
+  var clocks = new Map();
+  function syncClocks() {
+    clocks.forEach(function (id, node) {
+      if (!node.isConnected || !node.getClientRects().length) {
+        window.clearInterval(id);
+        clocks.delete(node);
+      }
+    });
+    document.querySelectorAll(".rsh-animado .rsh-tiempo span").forEach(function (node) {
+      if (clocks.has(node) || !node.getClientRects().length) return;
+      var start = performance.now();
+      function tick() {
+        var seconds = Math.floor((performance.now() - start) / 1000);
+        var minutes = Math.floor(seconds / 60);
+        node.firstChild.data = String(minutes).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+      }
+      tick();
+      clocks.set(node, window.setInterval(tick, 1000));
+    });
+  }
   function reconcile() {
+    syncClocks();
     var seen = new Map();
     otherWaiters().forEach(function (overlay) {
       if (!overlay.querySelector(".rsh-loader-card")) return;
@@ -93,6 +115,7 @@
     new MutationObserver(reconcile).observe(document.body, {
       childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"]
     });
+    syncClocks();
     busy = busy || document.documentElement.classList.contains("shiny-busy");
     if (busy) reconcile();
     else if (!startupDone) show(first("startup"), "inicio");
