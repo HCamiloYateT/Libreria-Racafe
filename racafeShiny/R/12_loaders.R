@@ -88,7 +88,7 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
 #' Tarjeta animada para Shiny, bs4Dash y waiter
 #' @param gif Número del 1 al 15, clave, nombre base del WebP o ruta local o HTTPS a un GIF o WebP.
 #' @param text Texto plano. NULL usa la acción del catálogo. Los puntos suspensivos se añaden automáticamente.
-#' @param tiempo Si es TRUE, muestra el tiempo transcurrido bajo el indicador. Por defecto se omite.
+#' @param tiempo Si es TRUE, muestra el tiempo transcurrido bajo el texto. Por defecto se omite.
 #' @return Lista html/color para bs4Dash, racafeLoaderUI o racafeLoader.
 #' @details Claves en orden del 01 al 15: inicio, general, modulo, consultar, actualizar, procesar,
 #'   calculando, validar, guardar, cargar, descargar, generar, enviar, ia y sincronizar.
@@ -127,9 +127,7 @@ racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE) 
                                 tags$img(class = "rsh-loader-logo", src = src, alt = "", width = 60, height = 60,
                                          `data-rsh-fallback` = fijo)),
                    tags$div(class = "rsh-loader-text rsh-accion", role = "status", `aria-live` = "polite", text,
-                            tags$span(class = "rsh-puntos", `aria-hidden` = "true",
-                                      tags$span("."), tags$span("."), tags$span("."))),
-                   tags$span(class = "rsh-loader-spinner", `aria-hidden` = "true"),
+                            tags$span(class = "rsh-puntos", `aria-hidden` = "true", .noWS = "before", "...")),
                    if (tiempo) tags$div(class = "rsh-tiempo", role = "timer", `aria-live` = "off",
                                         "Tiempo transcurrido ", tags$span("00:00")))
   .rsh_loader_preset(card, if (identical(indice, 1L)) "#e5e7e9" else "rgba(255,255,255,0.65)")

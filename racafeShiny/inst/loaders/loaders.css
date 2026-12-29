@@ -15,7 +15,7 @@
 @keyframes rsh-loader-pulse {0%,100% {transform:scale(.5);opacity:.4;}50% {transform:scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce) {.rsh-loader-card .rsh-loader-spinner {animation:none;}}
 
-/* La tarjeta animada comparte el borde, la sombra y el indicador del preloader original. */
+/* La tarjeta animada comparte el borde y la sombra del preloader original. */
 .rsh-loader-card.rsh-animado {
   max-height: calc(100vh - 32px);
   min-height: 0;
@@ -29,11 +29,17 @@
 .rsh-animado picture { display: block; max-width: 100%; }
 .rsh-animado .rsh-loader-logo { display: block; width: 60px; max-height: 40vh; }
 .rsh-animado .rsh-loader-logo[hidden] { display: none; }
-.rsh-puntos { display: inline-flex; margin-left: -.18em; }
-.rsh-puntos span { animation: rsh-dot 1.35s ease-in-out infinite; }
-.rsh-puntos span:nth-child(2) { animation-delay: .18s; }
-.rsh-puntos span:nth-child(3) { animation-delay: .36s; }
-@keyframes rsh-dot { 0%, 70%, 100% { opacity: .22; } 30% { opacity: 1; } }
+/* Revelar uno, dos y tres puntos sin cambiar el ancho del mensaje. */
+.rsh-animado .rsh-puntos {
+  display: inline-block;
+  white-space: nowrap;
+  animation: rsh-ellipsis 1.5s step-end infinite;
+}
+@keyframes rsh-ellipsis {
+  0% { clip-path: inset(0 66.6667% 0 0); }
+  33.3333% { clip-path: inset(0 33.3333% 0 0); }
+  66.6667%, 100% { clip-path: inset(0); }
+}
 .rsh-animado .rsh-tiempo {
   max-width: 100%;
   color: var(--color-gray-920, #495057);
@@ -42,5 +48,5 @@
 }
 .rsh-tiempo span { font-variant-numeric: tabular-nums; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
-  .rsh-puntos span { animation: none; }
+  .rsh-animado .rsh-puntos { animation: none; }
 }

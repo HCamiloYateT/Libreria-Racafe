@@ -11,7 +11,7 @@ racafePreloaderAnimado(gif = "inicio", text = NULL, tiempo = FALSE)
 
 \item{text}{Texto plano. NULL usa la acción del catálogo. Los puntos suspensivos se añaden automáticamente.}
 
-\item{tiempo}{Si es TRUE, muestra el tiempo transcurrido bajo el indicador. Por defecto se omite.}
+\item{tiempo}{Si es TRUE, muestra el tiempo transcurrido bajo el texto. Por defecto se omite.}
 }
 \value{
 Lista html/color para bs4Dash, racafeLoaderUI o racafeLoader.

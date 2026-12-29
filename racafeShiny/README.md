@@ -184,9 +184,10 @@ Los valores reactivos siguen siendo numéricos; no convierta el texto formateado
 ## Preloaders animados (1.7.0)
 
 `racafePreloaderAnimado(gif, text, tiempo)` devuelve la lista `html` y `color` compatible con bs4Dash y waiter.
-La tarjeta muestra el sello a 60 px, el texto con puntos animados y un indicador circular.
+La tarjeta muestra el sello a 60 px y el texto con puntos suspensivos animados.
+Aparecen uno, dos y tres puntos en un ciclo de 1,5 segundos. El texto permanece centrado.
 El contador de minutos y segundos aparece debajo solo con `tiempo = TRUE`. Al activar movimiento reducido
-se utiliza el sello fijo y se detienen las animaciones del indicador y los puntos.
+se utiliza el sello fijo y los tres puntos permanecen visibles.
 
 ```r
 racafeShiny::racafePreloaderAnimado("inicio", "Cargando aplicación")
