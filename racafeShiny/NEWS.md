@@ -1,3 +1,9 @@
+# racafeShiny 1.7.0 — Preloaders animados
+
+- Añade `racafePreloaderAnimado()` con 15 WebP locales, texto, puntos animados y reloj opcional.
+- Permite registrar tarjetas en `racafeLoaderUI(animaciones = ...)` y `racafeLoader(preloader = ...)`.
+- Añade `racafeDemoPreloaders()` para explorar las tarjetas, probarlas y obtener su código R.
+
 # racafeShiny 1.6.1 — Tablas largas
 
 - Corrige la lentitud de `racafeCompactTable()` y `racafeTableVancouver()` con muchas filas y texto con tildes: el
