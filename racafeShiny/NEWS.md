@@ -2,7 +2,7 @@
 
 - Añade `racafePreloaderAnimado()` con 15 WebP locales, texto, puntos animados y reloj opcional.
 - Permite registrar tarjetas en `racafeLoaderUI(animaciones = ...)` y `racafeLoader(preloader = ...)`.
-- Incorpora una demostración con botones y una alternativa para movimiento reducido.
+- Añade `racafeDemoPreloaders()` para explorar las tarjetas, probarlas y obtener su código R.
 
 # racafeShiny 1.6.1 — Tablas largas
 

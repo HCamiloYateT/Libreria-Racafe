@@ -260,10 +260,11 @@ espera$hide()
 
 Un cambio de tarjeta mediante `espera$update(otra_tarjeta$html)` reinicia el reloj.
 Para operaciones síncronas largas se recomienda el botón del primer ejemplo.
-Para probar los 15 estados, ejecute lo siguiente después de instalar el paquete.
+Para explorar los 15 estados, personalizar el texto y el contador y obtener la llamada en R, ejecute la demo.
+El botón de prueba muestra la tarjeta a pantalla completa durante cuatro segundos.
 
 ```r
-shiny::runApp(system.file("examples", "preloaders.R", package = "racafeShiny"))
+racafeShiny::racafeDemoPreloaders()
 ```
 
 ## Loaders corporativos (1.2.0)
