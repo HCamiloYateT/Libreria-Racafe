@@ -1,3 +1,8 @@
+# racafeShiny 1.6.1 — Tablas largas
+
+- Corrige la lentitud de `racafeCompactTable()` y `racafeTableVancouver()` con muchas filas y texto con tildes: el
+  ajuste de los `id` de los encabezados crecía con el cuadrado de las filas. El HTML resultante no cambia.
+
 # racafeShiny 1.6.0 — Detalle y listas
 
 - Incorpora columnas informativas con formatos tipados y listas colapsables de composición y procesos.

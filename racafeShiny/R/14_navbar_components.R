@@ -163,37 +163,28 @@ as.tags.rsh_compact_gt <- function(x, ...) {
   prefix <- paste0(tag$attribs$id, "-")
   for (i in seq_along(tag$children)) {
     if (!inherits(tag$children[[i]], "html")) next
-    text <- as.character(tag$children[[i]])
-    pattern <- '(<th\\b[^>]*\\s+id=")([^"]+)("[^>]*>)'
-    positions <- gregexpr(pattern, text, perl = TRUE)
-    matches <- regmatches(text, positions)[[1]]
-    if (!length(matches)) next
-    ids <- character()
-    replaced <- vapply(matches, function(match) {
-      if (!grepl('class="[^"]*gt_', match)) return(match)
-      groups <- regmatches(match, regexec(pattern, match, perl = TRUE))[[1]]
-      id <- groups[[3]]
-      ids[[id]] <<- paste0(prefix, id)
-      paste0(groups[[2]], prefix, id, groups[[4]])
-    }, character(1))
-    regmatches(text, positions) <- list(replaced)
+    # Se separa por etiquetas: buscar posiciones en todo el texto UTF-8 crece con el cuadrado de las filas.
+    pieces <- strsplit(enc2utf8(as.character(tag$children[[i]])), "<(?=(?:td|th|table)\\b)", perl = TRUE,
+      useBytes = TRUE)[[1]]
+    Encoding(pieces) <- "UTF-8"
+    end <- regexpr(">", pieces, fixed = TRUE)
+    opening <- substr(pieces, 1L, end)
+    scoped <- seq_along(pieces) > 1L & grepl('class="[^"]*gt_', opening)
+    pattern <- '^(th\\b[^>]*\\s+id=")([^"]+)("[^>]*>)$'
+    header <- scoped & grepl(pattern, opening, perl = TRUE)
+    if (!any(header)) next
+    ids <- sub(pattern, "\\2", opening[header], perl = TRUE)
+    opening[header] <- sub(pattern, paste0("\\1", prefix, "\\2\\3"), opening[header], perl = TRUE)
     references <- '([[:space:]](?:headers|aria-labelledby|aria-describedby)=")([^"]+)(")'
-    positions <- gregexpr('<(?:td|th|table)\\b[^>]*>', text, perl = TRUE)
-    matches <- regmatches(text, positions)[[1]]
-    replaced <- vapply(matches, function(opening) {
-      if (!grepl('class="[^"]*gt_', opening)) return(opening)
-      attributes <- gregexpr(references, opening, perl = TRUE)
-      values <- regmatches(opening, attributes)[[1]]
-      adjusted <- vapply(values, function(value) {
-        groups <- regmatches(value, regexec(references, value, perl = TRUE))[[1]]
-        tokens <- strsplit(groups[[3]], "[[:space:]]+")[[1]]
-        tokens <- ifelse(tokens %in% names(ids), ids[tokens], tokens)
-        paste0(groups[[2]], paste(tokens, collapse = " "), groups[[4]])
-      }, character(1))
-      regmatches(opening, attributes) <- list(adjusted)
-      opening
+    positions <- gregexpr(references, opening[scoped], perl = TRUE)
+    values <- regmatches(opening[scoped], positions)
+    adjusted <- vapply(unique(unlist(values)), function(value) {
+      tokens <- strsplit(sub(references, "\\2", value, perl = TRUE), "[[:space:]]+")[[1]]
+      tokens <- ifelse(tokens %in% ids, paste0(prefix, tokens), tokens)
+      paste0(sub(references, "\\1", value, perl = TRUE), paste(tokens, collapse = " "), '"')
     }, character(1))
-    regmatches(text, positions) <- list(replaced)
+    regmatches(opening[scoped], positions) <- lapply(values, function(value) unname(adjusted[value]))
+    text <- paste(paste0(opening, substring(pieces, end + 1L)), collapse = "<")
     tag$children[[i]] <- htmltools::HTML(text)
   }
   tag
