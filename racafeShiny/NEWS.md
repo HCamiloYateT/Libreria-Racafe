@@ -1,3 +1,7 @@
+# racafeShiny 1.7.1 — Demo en APP_SINGLE
+
+- `racafeDemoPreloaders()` usa la página única de PlantillaBs4Dash y permite descargar el código R de la selección.
+
 # racafeShiny 1.7.0 — Preloaders animados
 
 - Añade `racafePreloaderAnimado()` con 15 WebP locales, texto, puntos animados y reloj opcional.
