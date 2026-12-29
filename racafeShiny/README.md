@@ -260,8 +260,14 @@ espera$hide()
 
 Un cambio de tarjeta mediante `espera$update(otra_tarjeta$html)` reinicia el reloj.
 Para operaciones síncronas largas se recomienda el botón del primer ejemplo.
-Para explorar los 15 estados, personalizar el texto y el contador y obtener la llamada en R, ejecute la demo.
-El botón de prueba muestra la tarjeta a pantalla completa durante cuatro segundos.
+La demo usa la plantilla [APP_SINGLE](https://github.com/HCamiloYateT/PlantillaBs4Dash/tree/ee57859501b13fd635221d9b8ff44f2ecb4c2174/APP_SINGLE)
+con una sola vista y sin paneles laterales. Requiere `bs4Dash` >= 2.3.0 y `racafeForms` >= 0.8.0.
+Si está disponible, utiliza el menú de avisos de `racafeModulos`. También funciona con el menú nativo de bs4Dash.
+Los estilos, scripts y logos de [Compartido](https://github.com/HCamiloYateT/Compartido) se leen por HTTPS al iniciar.
+Para trabajar sin conexión, configure `options(racafeForms.shared_path = "ruta/a/Compartido")` antes de abrir la demo.
+
+Elija una de las 15 animaciones, personalice el texto y el contador y pruébela durante cuatro segundos.
+El encabezado permite actualizar la vista previa, descargar la llamada como `preloader.R` y consultar la ayuda.
 
 ```r
 racafeShiny::racafeDemoPreloaders()

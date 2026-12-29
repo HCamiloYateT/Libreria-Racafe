@@ -1,21 +1,12 @@
-.rsh-demo { max-width: 980px; margin: 0 auto; padding: 4vw 12px; color: #192f3a; }
-.rsh-demo header { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding-bottom: 16px; border-bottom: 1px solid #e1e4e6; }
-.rsh-demo header strong { color: #b4241b; font-size: 22px; }
-.rsh-demo header span, .rsh-demo h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-.rsh-demo h1 { margin: 32px 0 24px; font: 38px/1.15 Georgia, serif; }
-.rsh-demo-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 36px; align-items: center; }
-.rsh-demo .form-control { height: 42px; border-radius: 7px; box-shadow: none; }
-.rsh-demo .checkbox { margin: 18px 0; accent-color: #b4241b; }
-.rsh-demo .btn { color: white; background: #192f3a; border: none; padding: 12px 18px; border-radius: 7px; }
-.rsh-demo .btn:hover { background: #2a4654; }
-.rsh-demo-vista { display: grid; place-items: center; min-height: 330px; background: #e5e7e9; border-radius: 18px; }
+/* Solo la vista de preloaders. APP_SINGLE y Compartido definen el resto de la página. */
+.rsh-demo .rsh-demo-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+.rsh-demo .rf-panel { margin-bottom: 16px; min-width: 0; }
+.rsh-demo .shiny-input-container { max-width: 100%; }
+.rsh-demo .checkbox { margin: 16px 0; }
+.rsh-demo-vista { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  min-height: 265px; background: #e5e7e9; border-radius: 10px; }
 .rsh-demo-vista .rsh-loader-card { max-width: calc(100% - 32px); }
-.rsh-demo h2 { margin: 32px 0 12px; }
-.rsh-demo pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 0; border-radius: 8px; padding: 18px; }
+.rsh-demo pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 @media (max-width: 780px) {
-  .rsh-demo { padding: 16px 0; }
-  .rsh-demo h1 { font-size: 29px; margin: 20px 0; }
-  .rsh-demo-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .rsh-demo-vista { min-height: 252px; grid-template-columns: minmax(0, 1fr); }
+  .rsh-demo .rsh-demo-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
