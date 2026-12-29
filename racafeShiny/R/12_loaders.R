@@ -88,22 +88,19 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
 #' Tarjeta animada para Shiny, bs4Dash y waiter
 #' @param gif Número del 1 al 15, clave, nombre base del WebP o ruta local o HTTPS a un GIF o WebP.
 #' @param text Texto plano. NULL usa la acción del catálogo. Los puntos suspensivos se añaden automáticamente.
-#' @param tiempo Mostrar el tiempo transcurrido desde la aparición de la tarjeta.
-#' @param size Ancho y alto de la imagen en píxeles.
+#' @param tiempo Si es TRUE, muestra el tiempo transcurrido bajo el indicador. Por defecto se omite.
 #' @return Lista html/color para bs4Dash, racafeLoaderUI o racafeLoader.
 #' @details Claves en orden del 01 al 15: inicio, general, modulo, consultar, actualizar, procesar,
 #'   calculando, validar, guardar, cargar, descargar, generar, enviar, ia y sincronizar.
 #'   Los WebP de 128 px son locales. Para otra resolución indique una ruta explícita.
 #'   Incluya racafeLoaderUI en el cuerpo de la página para cargar los recursos.
 #' @examples
+#' racafePreloaderAnimado("inicio", "Cargando aplicación")
 #' racafePreloaderAnimado("sincronizar", "Sincronizando pedidos", tiempo = TRUE)
 #' racafePreloaderAnimado(14)
 #' @export
-racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE, size = 96) {
+racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE) {
   .rsh_loader_flag(tiempo, "tiempo")
-  if (!is.numeric(size) || length(size) != 1L || !is.finite(size) || size <= 0) {
-    stop("size debe ser un número positivo.", call. = FALSE)
-  }
   if (is.numeric(gif)) gif <- as.character(gif)
   gif <- .rsh_loader_scalar(gif, "gif")
   indice <- match(gif, names(.rsh_gifs))
@@ -127,15 +124,15 @@ racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE, 
   tags <- shiny::tags
   card <- tags$div(class = "rsh-loader-card rsh-animado",
                    tags$picture(tags$source(media = "(prefers-reduced-motion: reduce)", srcset = fijo),
-                                tags$img(class = "rsh-loader-logo", src = src, alt = "", width = size, height = size,
-                                         style = paste0("--rsh-image-size:", size, "px;"),
+                                tags$img(class = "rsh-loader-logo", src = src, alt = "", width = 60, height = 60,
                                          `data-rsh-fallback` = fijo)),
-                   tags$div(class = "rsh-accion", role = "status", `aria-live` = "polite", text,
+                   tags$div(class = "rsh-loader-text rsh-accion", role = "status", `aria-live` = "polite", text,
                             tags$span(class = "rsh-puntos", `aria-hidden` = "true",
                                       tags$span("."), tags$span("."), tags$span("."))),
+                   tags$span(class = "rsh-loader-spinner", `aria-hidden` = "true"),
                    if (tiempo) tags$div(class = "rsh-tiempo", role = "timer", `aria-live` = "off",
                                         "Tiempo transcurrido ", tags$span("00:00")))
-  .rsh_loader_preset(card, "rgba(255,255,255,0.65)")
+  .rsh_loader_preset(card, if (identical(indice, 1L)) "#e5e7e9" else "rgba(255,255,255,0.65)")
 }
 
 .rsh_validar_preset <- function(x) {

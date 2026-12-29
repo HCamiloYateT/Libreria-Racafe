@@ -15,12 +15,12 @@ test_that("cada número, clave y nombre base apunta a su animación local", {
 })
 
 test_that("los textos y rutas se tratan como datos y el reloj es opcional", {
-  preset <- racafePreloaderAnimado("img/test.gif", htmltools::HTML("L'acción <b>…"), TRUE, 72)
+  preset <- racafePreloaderAnimado("img/test.gif", htmltools::HTML("L'acción <b>…"), TRUE)
   html <- as.character(preset$html)
   expect_match(html, "L&#39;acción &lt;b&gt;", fixed = TRUE)
   expect_false(grepl("…", html, fixed = TRUE))
   expect_match(html, 'src="img/test.gif"', fixed = TRUE)
-  expect_match(html, 'width="72"', fixed = TRUE)
+  expect_match(html, 'width="60"', fixed = TRUE)
   expect_match(html, 'role="timer"', fixed = TRUE)
   expect_match(html, "prefers-reduced-motion: reduce", fixed = TRUE)
   expect_equal(racafePreloaderAnimado(1, "Cargando..."), racafePreloaderAnimado(1, "Cargando"))
@@ -29,7 +29,12 @@ test_that("los textos y rutas se tratan como datos y el reloj es opcional", {
   }
   expect_error(racafePreloaderAnimado(text = "  "))
   expect_error(racafePreloaderAnimado(tiempo = 1))
-  expect_error(racafePreloaderAnimado(size = Inf))
+  expect_named(formals(racafePreloaderAnimado), c("gif", "text", "tiempo"))
+  expect_match(html, 'class="rsh-loader-spinner"', fixed = TRUE)
+  inicio <- racafePreloaderAnimado("inicio", "Cargando aplicación")
+  expect_equal(inicio$color, "#e5e7e9")
+  expect_match(as.character(inicio$html), 'class="rsh-loader-spinner"', fixed = TRUE)
+  expect_equal(inicio, racafePreloaderAnimado("inicio", "Cargando aplicación", FALSE))
 })
 
 test_that("la tarjeta se puede usar en un botón de módulo, en inicio y en un waiter manual", {

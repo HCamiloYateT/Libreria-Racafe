@@ -1,15 +1,16 @@
 # Demostración local de las 15 animaciones ----
 .claves <- c("inicio", "general", "modulo", "consultar", "actualizar", "procesar", "calculando", "validar",
              "guardar", "cargar", "descargar", "generar", "enviar", "ia", "sincronizar")
-.tarjetas <- lapply(.claves, function(clave) racafeShiny::racafePreloaderAnimado(clave, tiempo = TRUE))
+.tarjetas <- lapply(.claves, racafeShiny::racafePreloaderAnimado)
 names(.tarjetas) <- .claves
-.tarjetas$general <- racafeShiny::racafePreloaderAnimado("general", "Preparando la consulta")
+.tarjetas$inicio <- racafeShiny::racafePreloaderAnimado("inicio", "Cargando aplicación")
+.tarjetas$sincronizar <- racafeShiny::racafePreloaderAnimado("sincronizar", "Sincronizando pedidos", tiempo = TRUE)
 .ids <- stats::setNames(paste0("probar_", .claves), .claves)
 
 ui <- shiny::fluidPage(
   racafeShiny::racafeLoaderUI(startup = FALSE, busy = FALSE, triggers = .ids, animaciones = .tarjetas),
   shiny::h2("Preloaders de Racafé"),
-  shiny::p("Elige una acción para ver la tarjeta durante cuatro segundos."),
+  shiny::p("Prueba cada acción durante cuatro segundos. La opción 15 incluye el contador."),
   lapply(seq_along(.ids), function(i) {
     shiny::actionButton(.ids[[i]], sprintf("%02d · %s", i, .claves[[i]]), style = "margin: 4px;")
   })

@@ -183,9 +183,15 @@ Los valores reactivos siguen siendo numéricos; no convierta el texto formateado
 
 ## Preloaders animados (1.7.0)
 
-`racafePreloaderAnimado(gif, text, tiempo, size)` devuelve la lista `html` y `color` compatible con bs4Dash y waiter.
-La tarjeta incluye la animación local de 128 px, una acción con puntos animados y un reloj opcional en minutos
-y segundos. Se muestra a 96 px por defecto. Con movimiento reducido se utiliza el sello fijo.
+`racafePreloaderAnimado(gif, text, tiempo)` devuelve la lista `html` y `color` compatible con bs4Dash y waiter.
+La tarjeta muestra el sello a 60 px, el texto con puntos animados y un indicador circular.
+El contador de minutos y segundos aparece debajo solo con `tiempo = TRUE`. Al activar movimiento reducido
+se utiliza el sello fijo y se detienen las animaciones del indicador y los puntos.
+
+```r
+racafeShiny::racafePreloaderAnimado("inicio", "Cargando aplicación")
+racafeShiny::racafePreloaderAnimado("img/proceso.gif", "Procesando", tiempo = TRUE)
+```
 
 ### Mostrar la tarjeta al pulsar un botón
 
@@ -236,7 +242,6 @@ la presentación anterior. Para módulos, pase `ns = ns` e indique los IDs local
 Se admite el número, la clave o el nombre base del recurso, por ejemplo `15`, `"sincronizar"` o
 `"synchronizing_data"`. Una ruta con extensión se interpreta como un archivo propio. Copie el archivo en
 `www/img/` para referenciarlo como `"img/mi-animacion.gif"`. También se admiten URL HTTPS y archivos WebP.
-Para imágenes grandes, seleccione una versión de 256 o 512 px de Compartido y use su ruta explícita.
 Los puntos se añaden automáticamente. `tiempo = FALSE` oculta el reloj.
 
 ### bs4Dash, control manual y demostración

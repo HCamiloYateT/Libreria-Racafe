@@ -4,16 +4,14 @@
 \alias{racafePreloaderAnimado}
 \title{Tarjeta animada para Shiny, bs4Dash y waiter}
 \usage{
-racafePreloaderAnimado(gif = "inicio", text = NULL, tiempo = FALSE, size = 96)
+racafePreloaderAnimado(gif = "inicio", text = NULL, tiempo = FALSE)
 }
 \arguments{
 \item{gif}{Número del 1 al 15, clave, nombre base del WebP o ruta local o HTTPS a un GIF o WebP.}
 
 \item{text}{Texto plano. NULL usa la acción del catálogo. Los puntos suspensivos se añaden automáticamente.}
 
-\item{tiempo}{Mostrar el tiempo transcurrido desde la aparición de la tarjeta.}
-
-\item{size}{Ancho y alto de la imagen en píxeles.}
+\item{tiempo}{Si es TRUE, muestra el tiempo transcurrido bajo el indicador. Por defecto se omite.}
 }
 \value{
 Lista html/color para bs4Dash, racafeLoaderUI o racafeLoader.
@@ -28,6 +26,7 @@ Claves en orden del 01 al 15: inicio, general, modulo, consultar, actualizar, pr
   Incluya racafeLoaderUI en el cuerpo de la página para cargar los recursos.
 }
 \examples{
+racafePreloaderAnimado("inicio", "Cargando aplicación")
 racafePreloaderAnimado("sincronizar", "Sincronizando pedidos", tiempo = TRUE)
 racafePreloaderAnimado(14)
 }
