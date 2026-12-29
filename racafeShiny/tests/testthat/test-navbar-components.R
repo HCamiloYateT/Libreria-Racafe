@@ -71,6 +71,20 @@ test_that("scoping GT references never rewrites literal cell text", {
   html <- as.character(htmltools::as.tags(table))
   expect_match(html, 'Literal headers="Valor"', fixed = TRUE)
 })
+test_that("GT scoping handles non-ASCII tables with many rows without quadratic cost", {
+  data <- as.data.frame(matrix("ñandú", 1000, 8))
+  table <- racafeCompactTable(data.frame(`Año` = "Compañía", data, check.names = FALSE), "gt")
+  html <- NULL
+  # Tarda cerca de 1 s; el margen evita fallas en equipos lentos.
+  expect_lt(system.time({
+    tag <- htmltools::as.tags(table)
+    html <- as.character(tag)
+  })[["elapsed"]], 10)
+  id <- tag$attribs$id
+  expect_match(html, paste0('id="', id, '-Año"'), fixed = TRUE)
+  expect_length(gregexpr(paste0('headers="', id, '-Año"'), html, fixed = TRUE)[[1]], 1000L)
+  expect_length(gregexpr("Compañía", html, fixed = TRUE)[[1]], 1000L)
+})
 test_that("list groups detect empty nested lists and expose both densities", {
   expect_match(as.character(racafeListGroup(list(NULL, shiny::tagList()))), "Sin registros", fixed = TRUE)
   expect_match(as.character(racafeListGroup(racafeListItem("Uno"), compact = FALSE)),
