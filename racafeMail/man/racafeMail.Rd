@@ -33,7 +33,7 @@ racafeMailConfig(
 racafeMailFirma(config = racafeMailConfig())
 
 racafeMailRender(
-  plantilla = c("invitacion", "otp", "notificacion", "confirmacion"),
+  plantilla = c("invitacion", "otp", "notificacion", "confirmacion", "asignacion_crm", "personalizado"),
   datos = list(),
   config = racafeMailConfig()
 )
@@ -61,7 +61,8 @@ racafeMailInvitacion(
   nombre,
   enlace,
   vencimiento,
-  config = racafeMailConfig()
+  config = racafeMailConfig(),
+  documentos = NULL
 )
 
 racafeMailConfirmacion(
@@ -95,9 +96,11 @@ Un logo explícito se usa también como firma salvo firma_url explícita.}
 
 \item{version}{Versión exacta requerida; NULL acepta la instalada o el contrato externo compatible.}
 
+\item{documentos}{Vector de documentos que debe diligenciar o adjuntar el destinatario.}
+
 \item{config}{Objeto creado por racafeMailConfig().}
 
-\item{plantilla}{invitacion, otp, notificacion o confirmacion.}
+\item{plantilla}{invitacion, otp, notificacion, confirmacion, asignacion_crm o personalizado.}
 
 \item{datos}{Lista nombrada. personalizado recibe asunto, preencabezado, categoría opcional y bloques seguros;
 los párrafos y listas admiten **negritas**.}
