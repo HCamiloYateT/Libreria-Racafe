@@ -1,24 +1,24 @@
 # Demostración interactiva de preloaders ----
 .rsh_demo_preloaders_ui <- function(id, ns = shiny::NS(id)) {
-  etiquetas <- sprintf("%02d · %s", seq_along(.rsh_gifs), .rsh_acciones)
+  etiquetas <- sprintf("%02d \u00b7 %s", seq_along(.rsh_gifs), .rsh_acciones)
   opciones <- stats::setNames(names(.rsh_gifs), etiquetas)
   shiny::tagList(
-    shiny::tags$p("Elige una animación y personaliza el mensaje antes de probarla a pantalla completa."),
+    shiny::tags$p("Elige una animaci\u00f3n y personaliza el mensaje antes de probarla a pantalla completa."),
     shiny::tags$div(
       class = "rsh-demo-grid",
       racafeForms::racafePanel(
-        "Configuración",
+        "Configuraci\u00f3n",
         shiny::selectInput(ns("gif"), "Estado", opciones, selectize = FALSE, width = "100%"),
-        shiny::textInput(ns("texto"), "Texto de la acción", placeholder = .rsh_acciones[[1]], width = "100%"),
+        shiny::textInput(ns("texto"), "Texto de la acci\u00f3n", placeholder = .rsh_acciones[[1]], width = "100%"),
         shiny::checkboxInput(ns("tiempo"), "Mostrar tiempo transcurrido", value = FALSE),
         racafeForms::racafeButton("probar", "Probar durante 4 segundos", icon = "play", ns = ns, size = "md")
       ),
       racafeForms::racafePanel("Vista previa", shiny::uiOutput(ns("vista"), class = "rsh-demo-vista"))
     ),
     racafeForms::racafePanel(
-      "Cómo integrarlo en Shiny",
-      shiny::p("Guarda este ejemplo como app.R y ejecútalo con shiny::runApp(). ",
-               "La espera de cuatro segundos simula una tarea. En tu aplicación, llama a ",
+      "C\u00f3mo integrarlo en Shiny",
+      shiny::p("Guarda este ejemplo como app.R y ejec\u00fatalo con shiny::runApp(). ",
+               "La espera de cuatro segundos simula una tarea. En tu aplicaci\u00f3n, llama a ",
                shiny::tags$code("loader$hide()"), " al terminar la tarea, incluso si falla."),
       racafeForms::racafeButtonDownload("descargar", "Descargar app.R", ns = ns),
       shiny::verbatimTextOutput(ns("codigo"))
@@ -33,7 +33,7 @@
   seleccion <- shiny::reactive({
     gif <- shiny::req(input$gif)
     shiny::req(length(gif) == 1L, gif %in% names(.rsh_gifs), length(input$texto) == 1L)
-    texto <- trimws(sub("([.]{3}|…)+$", "", trimws(input$texto)))
+    texto <- trimws(sub("([.]{3}|\u2026)+$", "", trimws(input$texto)))
     list(gif = gif, text = if (nzchar(texto)) texto else NULL, tiempo = isTRUE(input$tiempo))
   })
 

@@ -10,7 +10,7 @@ racafeWaterfallChart <- function(conceptos, valores, medidas, unidad = "") {
   if (!length(conceptos) || !is.character(conceptos) || anyNA(conceptos) || anyDuplicated(conceptos) ||
       !is.numeric(valores) || length(valores) != length(conceptos) || any(!is.finite(valores)) ||
       length(medidas) != length(conceptos) || any(!medidas %in% tipos)) {
-    stop("La cascada requiere conceptos únicos, importes finitos y medidas válidas.", call. = FALSE)
+    stop("La cascada requiere conceptos \u00fanicos, importes finitos y medidas v\u00e1lidas.", call. = FALSE)
   }
   etiquetas <- vapply(conceptos, function(x) paste(strwrap(x, width = 17L), collapse = "<br>"), character(1))
   grafica <- plotly::plot_ly(x = conceptos, y = valores, measure = medidas, type = "waterfall",

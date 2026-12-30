@@ -25,9 +25,12 @@ Imports:
     janitor,
     tibble
 Suggests:
+    knitr,
+    rmarkdown,
     here,
     jsonlite,
     remotes,
     testthat (>= 3.0.0),
     withr
+VignetteBuilder: knitr
 Config/testthat/edition: 3

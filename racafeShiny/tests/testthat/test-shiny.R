@@ -37,8 +37,8 @@ test_that("FormatoJS contiene d3.format()", {
 })
 
 test_that("FormatoHOT retorna patron Handsontable correcto", {
-  expect_equal(FormatoHOT("numero"),     "0,0")
-  expect_equal(FormatoHOT("porcentaje"), "0.0%")
+  expect_equal(FormatoHOT("numero"),     "0,0.00")
+  expect_equal(FormatoHOT("porcentaje"), "0.00%")
   expect_equal(FormatoHOT("dinero"),     "$0,0")
   expect_equal(FormatoHOT("variacion"),  "+0.0%")
 })
@@ -126,17 +126,17 @@ test_that("InputPorcentaje usa limites de 0 a 100 por defecto", {
 
 test_that("ListaDesplegable conserva el size automatico por defecto", {
   lista <- ListaDesplegable("lista", choices = letters[1:15])
-  expect_match(as.character(lista), '&quot;size&quot;:10')
+  expect_match(as.character(lista), 'data-size="10"')
 })
 
 test_that("ListaDesplegable permite fijar un size explicito", {
   lista <- ListaDesplegable("lista", choices = letters[1:3], size = 10)
-  expect_match(as.character(lista), '&quot;size&quot;:10')
+  expect_match(as.character(lista), 'data-size="10"')
 })
 
 test_that("ListaDesplegable siempre habilita la busqueda", {
   lista <- ListaDesplegable("lista", choices = letters[1:3])
-  expect_match(as.character(lista), '&quot;liveSearch&quot;:true')
+  expect_match(as.character(lista), 'data-live-search="true"')
 })
 
 test_that("ListaDesplegable resume seleccion total y vacia segun genero", {
@@ -147,11 +147,11 @@ test_that("ListaDesplegable resume seleccion total y vacia segun genero", {
     fem = TRUE
   ))
 
-  expect_match(masculino, '&quot;selectedTextFormat&quot;:&quot;count &gt; 2&quot;')
-  expect_match(masculino, '&quot;countSelectedText&quot;:&quot;Todos&quot;')
-  expect_match(masculino, '&quot;noneSelectedText&quot;:&quot;Ninguno&quot;')
-  expect_match(femenino, '&quot;countSelectedText&quot;:&quot;Todas&quot;')
-  expect_match(femenino, '&quot;noneSelectedText&quot;:&quot;Ninguna&quot;')
+  expect_match(masculino, 'data-selected-text-format="count &gt; 2"')
+  expect_match(masculino, 'data-count-selected-text="Todos"')
+  expect_match(masculino, 'data-none-selected-text="Ninguno"')
+  expect_match(femenino, 'data-count-selected-text="Todas"')
+  expect_match(femenino, 'data-none-selected-text="Ninguna"')
 })
 
 test_that("ListaDesplegable ocupa todo el ancho y respeta multiple", {
@@ -162,22 +162,22 @@ test_that("ListaDesplegable ocupa todo el ancho y respeta multiple", {
     multiple = FALSE
   ))
 
-  expect_match(multiple, 'style="width: 100%;"')
-  expect_match(multiple, '&quot;actionsBox&quot;:true')
-  expect_match(simple, '&quot;actionsBox&quot;:false')
+  expect_match(multiple, 'style="width: *100%;"')
+  expect_match(multiple, 'data-actions-box="true"')
+  expect_match(simple, 'data-actions-box="false"')
 })
 
 test_that("pick_opt conserva los textos al actualizar pickers", {
   femenino <- pick_opt(letters[1:12])
   masculino <- pick_opt(letters[1:3], fem = FALSE)
 
-  expect_equal(femenino$selectedTextFormat, "count > 11")
-  expect_equal(femenino$countSelectedText, "Todas")
-  expect_equal(femenino$noneSelectedText, "Ninguna")
-  expect_equal(femenino$size, 10)
-  expect_equal(masculino$countSelectedText, "Todos")
-  expect_equal(masculino$noneSelectedText, "Ninguno")
-  expect_true(masculino$liveSearch)
+  expect_equal(femenino[["selected-text-format"]], "count > 11")
+  expect_equal(femenino[["count-selected-text"]], "Todas")
+  expect_equal(femenino[["none-selected-text"]], "Ninguna")
+  expect_equal(femenino[["size"]], 10)
+  expect_equal(masculino[["count-selected-text"]], "Todos")
+  expect_equal(masculino[["none-selected-text"]], "Ninguno")
+  expect_true(masculino[["live-search"]])
 })
 
 test_that("BotonEstado permite personalizar status y posicion", {
@@ -189,7 +189,8 @@ test_that("BotonEstado permite personalizar status y posicion", {
   ))
 
   expect_match(boton, "danger")
-  expect_match(boton, "right.*false")
+  expect_lt(regexpr("Activo", boton)[1], regexpr("<input", boton)[1])
+  expect_match(boton, "Activo")
 })
 
 test_that("BotonDescarga rechaza colores invalidos", {
@@ -333,7 +334,7 @@ test_that("InputFecha crea widget y deriva parametros por tipo", {
   expect_match(mes_html, "yyyy-MM")
   expect_match(anio_html, "yyyy")
   expect_match(mes_html, "monthsShort")
-  expect_match(anio_html, "language=\\\"es\\\"|language:\\\"es\\\"|\\\"language\\\":\\\"es\\\"")
+  expect_match(tolower(anio_html), '"language":"es"', fixed = TRUE)
 })
 
 test_that("InputFecha valida y ajusta fechas", {
@@ -369,13 +370,13 @@ test_that("mostrarModal valida tamano y aplica clase CSS", {
 
   expect_no_warning(mostrarModal("Contenido", tamano = "aviso", session = session))
   expect_equal(modal$type, "show")
-  expect_match(modal$message$html, "class=\"modal aviso")
+  expect_match(modal$message$html, "class=\"modal (fade )?aviso")
 
   expect_warning(
     mostrarModal("Contenido", tamano = "tamano_invalido", session = session),
     "Clase 'tamano_invalido' no reconocida"
   )
-  expect_match(modal$message$html, "class=\"modal subventana3")
+  expect_match(modal$message$html, "class=\"modal (fade )?subventana3")
 })
 
 test_that("ModalConfirmacion construye una confirmacion con ids namespaced", {

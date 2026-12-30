@@ -5,10 +5,10 @@ racafeEvaluateOutput <- function(calcular) {
   tryCatch(calcular(), error = function(error) {
     if (inherits(error, "validation") && nzchar(conditionMessage(error))) stop(error)
     if (inherits(error, "shiny.silent.error")) {
-      shiny::validate(shiny::need(FALSE, "No hay datos para la selección actual. Revise los filtros y los campos."))
+      shiny::validate(shiny::need(FALSE, "No hay datos para la selecci\u00f3n actual. Revise los filtros y los campos."))
     }
-    message("[Cálculo] ", conditionMessage(error))
-    shiny::validate(shiny::need(FALSE, "No se pudo completar el cálculo. Revise los datos e intente actualizar."))
+    message("[C\u00e1lculo] ", conditionMessage(error))
+    shiny::validate(shiny::need(FALSE, "No se pudo completar el c\u00e1lculo. Revise los datos e intente actualizar."))
   })
 }
 

@@ -168,14 +168,14 @@ NULL
 .rmail_values <- function(values) stats::setNames(lapply(values, .rmail_escape), paste0("{{", names(values), "}}"))
 .rmail_header <- function(x) {
   value <- .rmail_string(x)
-  if (grepl("[\r\n]", value)) .rmail_stop("Las cabeceras no admiten saltos de línea.")
+  if (grepl("[\r\n]", value)) .rmail_stop("Las cabeceras no admiten saltos de l\u00ednea.")
   value
 }
 
 .rmail_documentos <- function(documentos) {
   if (!is.character(documentos) || !length(documentos) || anyNA(documentos) ||
       any(!nzchar(trimws(documentos)))) {
-    .rmail_stop("documentos debe ser un vector de textos no vacíos.")
+    .rmail_stop("documentos debe ser un vector de textos no vac\u00edos.")
   }
   items <- paste0(
     '<li style="margin:0 0 6px 0;">',
@@ -192,7 +192,7 @@ NULL
 }
 
 .rmail_bloques <- function(bloques, config) {
-  if (!is.list(bloques) || !length(bloques)) .rmail_stop("bloques debe ser una lista no vacía.")
+  if (!is.list(bloques) || !length(bloques)) .rmail_stop("bloques debe ser una lista no vac\u00eda.")
   paste0(vapply(bloques, function(bloque) {
     bloque <- .rmail_named(bloque, empty = FALSE)
     if (is.null(bloque$tipo)) .rmail_stop("Cada bloque requiere tipo.")
@@ -206,7 +206,7 @@ NULL
     opcionales <- if (tipo == "saludo") "texto" else character()
     permitidos <- c("tipo", requeridos, opcionales)
     if (length(setdiff(requeridos, names(bloque))) || length(setdiff(names(bloque), permitidos))) {
-      .rmail_stop("Campos inválidos para el bloque de correo.")
+      .rmail_stop("Campos inv\u00e1lidos para el bloque de correo.")
     }
     if (tipo == "saludo") {
       texto <- .rmail_escape(if (is.null(bloque$texto)) "Cordial saludo," else bloque$texto)
@@ -240,7 +240,7 @@ NULL
 
 .rmail_vector <- function(x, nombre) {
   if (!is.character(x) || !length(x) || anyNA(x) || any(!nzchar(trimws(x)))) {
-    .rmail_stop(paste0(nombre, " debe ser un vector de textos no vacíos."))
+    .rmail_stop(paste0(nombre, " debe ser un vector de textos no vac\u00edos."))
   }
   trimws(x)
 }

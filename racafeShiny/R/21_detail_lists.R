@@ -20,7 +20,7 @@ racafeDetailValue <- function(value, type = c("text", "date", "number", "currenc
     stop("Para type = 'date', use valores Date o POSIXt.", call. = FALSE)
   }
   if (type %in% c("number", "currency", "percent") && !is.numeric(value)) {
-    stop("Este formato requiere valores numéricos.", call. = FALSE)
+    stop("Este formato requiere valores num\u00e9ricos.", call. = FALSE)
   }
   .rsh_detail_value(value, type, digits, currency, symbol)
 }
@@ -45,7 +45,7 @@ racafeDetailValue <- function(value, type = c("text", "date", "number", "currenc
       if (type == "percent") texto[ok] <- paste0(texto[ok], "%")
       texto
     })
-  valores[is.na(valores) | valores %in% c("", "—", "SIN INFORMACIÓN", "NO DISPONIBLE")] <- empty
+  valores[is.na(valores) | valores %in% c("", "\u2014", "SIN INFORMACI\u00d3N", "NO DISPONIBLE")] <- empty
   if (length(valores) == 1L) return(valores)
   shiny::tags$span(class = "rsh-detail-values", lapply(valores, shiny::tags$span))
 }
@@ -63,11 +63,11 @@ racafeDetailColumns <- function(sections, icons = NULL) {
     stop("sections debe ser una lista nombrada.", call. = FALSE)
   }
   if (!is.null(names(icons))) icons <- icons[names(sections)]
-  if (!is.null(icons) && length(icons) != length(sections)) stop("Indique un icono por sección.", call. = FALSE)
+  if (!is.null(icons) && length(icons) != length(sections)) stop("Indique un icono por secci\u00f3n.", call. = FALSE)
   columnas <- lapply(seq_along(sections), function(i) {
     atributos <- sections[[i]]
     if (!is.list(atributos) || (length(atributos) && is.null(names(atributos)))) {
-      stop("Cada sección debe ser una lista nombrada.", call. = FALSE)
+      stop("Cada secci\u00f3n debe ser una lista nombrada.", call. = FALSE)
     }
     icono <- if (!is.null(icons) && !is.na(icons[[i]]) && nzchar(icons[[i]])) shiny::icon(icons[[i]])
     titulo <- shiny::tagList(icono, names(sections)[i])
@@ -100,7 +100,7 @@ racafeCollapsibleListItem <- function(id, title, ..., subtitle = NULL, descripti
   if (grepl("[[:space:][:cntrl:]]", id)) stop("id no admite espacios ni controles.", call. = FALSE)
   title <- .rsh_ui_text(title, "title")
   if (length(metrics) && (is.null(names(metrics)) || any(!nzchar(names(metrics))) || anyDuplicated(names(metrics)))) {
-    stop("Los indicadores requieren nombres únicos.", call. = FALSE)
+    stop("Los indicadores requieren nombres \u00fanicos.", call. = FALSE)
   }
   color_key <- .rsh_ui_text(as.character(color_key), "color_key")
   structure(list(id = id, title = title, subtitle = subtitle, description = description, marker = marker,
@@ -111,7 +111,7 @@ racafeCollapsibleListItem <- function(id, title, ..., subtitle = NULL, descripti
 .rsh_item_list_metrics <- function(metrics, labels) {
   lapply(labels, function(label) {
     shiny::tags$span(class = "rsh-item-metric",
-      shiny::tags$strong(.rsh_detail_value(as.list(metrics)[[label]], empty = "—")),
+      shiny::tags$strong(.rsh_detail_value(as.list(metrics)[[label]], empty = "\u2014")),
       shiny::tags$small(label))
   })
 }
@@ -177,7 +177,7 @@ racafeProcessList <- function(id, items, title, subtitle = NULL, download = NULL
     stop("items debe contener elementos de racafeCollapsibleListItem().", call. = FALSE)
   }
   ids <- vapply(items, function(item) item$id, character(1))
-  if (anyDuplicated(ids)) stop("Los IDs de los elementos deben ser únicos.", call. = FALSE)
+  if (anyDuplicated(ids)) stop("Los IDs de los elementos deben ser \u00fanicos.", call. = FALSE)
   labels <- unique(c(unlist(lapply(items, function(item) names(item$metrics))), names(totals)))
   tags <- shiny::tags
   resumen <- function(main, subtitle, description = NULL) {
@@ -187,8 +187,8 @@ racafeProcessList <- function(id, items, title, subtitle = NULL, download = NULL
   }
   barra <- function(share, title, total = FALSE) {
     tags$span(class = "rsh-item-share",
-      tags$strong(if (is.finite(share)) racafeDetailValue(share, "percent", if (total) 0L else percent_digits) else "—"),
-      if (!total && is.finite(share)) tags$progress(value = share, max = 1, `aria-label` = paste("Participación", title)))
+      tags$strong(if (is.finite(share)) racafeDetailValue(share, "percent", if (total) 0L else percent_digits) else "\u2014"),
+      if (!total && is.finite(share)) tags$progress(value = share, max = 1, `aria-label` = paste("Participaci\u00f3n", title)))
   }
   medidas <- function(metrics, participation = NULL) {
     if (!length(labels) && is.null(participation)) return(NULL)
@@ -237,7 +237,7 @@ racafeProcessList <- function(id, items, title, subtitle = NULL, download = NULL
           `aria-controls` = row_ids[i], `aria-expanded` = "false",
           style = paste0("--rsh-segment-color:", colors[i], ";--rsh-segment-weight:", shares[i]),
           if (shares[i] >= .08) porcentaje)
-      })) else tags$small("Participación no disponible"),
+      })) else tags$small("Participaci\u00f3n no disponible"),
       tags$ul(class = "rsh-item-legend", lapply(seq_along(items), function(i) {
         tags$li(style = paste0("--rsh-segment-color:", colors[i]), toupper(items[[i]]$title))
       })))

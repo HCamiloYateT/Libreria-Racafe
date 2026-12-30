@@ -29,7 +29,7 @@
     title = tags$div(
       class = "brand-link template-brand",
       tags$a(href = "https://analitica.racafe.com/PortalAnalitica/", target = "_blank", rel = "noopener",
-             tags$img(src = marca, alt = "Portal de analítica")),
+             tags$img(src = marca, alt = "Portal de anal\u00edtica")),
       tags$span(class = "brand-text", titulo)
     ),
     leftUi = tags$li(
@@ -46,7 +46,7 @@
 }
 
 .rsh_single_ui <- function(activos = .rsh_single_recursos()) {
-  titulo <- "Preloaders de Racafé"
+  titulo <- "Preloaders de Racaf\u00e9"
   tags <- shiny::tags
   header <- .rsh_single_header(titulo, activos$marca)
   body <- bs4Dash::bs4DashBody(
@@ -57,11 +57,11 @@
   )
   footer <- bs4Dash::bs4DashFooter(
     left = tags$span(class = "app-badge app-badge--demo", "DEMO"),
-    right = tags$img(src = activos$logo, alt = "Racafé", height = "40"), fixed = TRUE
+    right = tags$img(src = activos$logo, alt = "Racaf\u00e9", height = "40"), fixed = TRUE
   )
   ui <- bs4Dash::bs4DashPage(
     title = titulo, dark = NULL, help = NULL, scrollToTop = TRUE,
-    preloader = racafePreloaderAnimado("inicio", "Cargando aplicación"),
+    preloader = racafePreloaderAnimado("inicio", "Cargando aplicaci\u00f3n"),
     header = header, sidebar = bs4Dash::bs4DashSidebar(disable = TRUE), body = body, footer = footer
   )
   shiny::tagList(htmltools::suppressDependencies("ionicons", "googlefonts"), ui)
@@ -78,7 +78,7 @@
   output$groups <- shiny::renderUI({
     grupos <- trimws(as.character(session$groups))
     grupos <- unique(toupper(grupos[!is.na(grupos) & nzchar(grupos)]))
-    if (!length(grupos)) grupos <- "ANALÍTICA"
+    if (!length(grupos)) grupos <- "ANAL\u00cdTICA"
     lapply(grupos, function(grupo) shiny::tags$span(class = "badge badge-secondary", grupo))
   })
 }

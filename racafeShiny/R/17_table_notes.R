@@ -16,7 +16,7 @@ racafeTableNote <- function(items = character(), title = NULL, font_size = 11, c
   }
   .color <- function(x) {
     if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x) || grepl("[;{}<>]", x)) {
-      stop("Color CSS inválido.", call. = FALSE)
+      stop("Color CSS inv\u00e1lido.", call. = FALSE)
     }
     x
   }

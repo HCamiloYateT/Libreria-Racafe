@@ -5,12 +5,12 @@
 }
 .rsh_ui_text <- function(value, name) {
   if (!is.character(value) || length(value) != 1L || is.na(value) || !nzchar(value)) {
-    stop(name, " debe ser un texto no vacío.", call. = FALSE)
+    stop(name, " debe ser un texto no vac\u00edo.", call. = FALSE)
   }
   as.vector(value, mode = "character")
 }
 .rsh_ui_flag <- function(value, name) {
-  if (!is.logical(value) || length(value) != 1L || is.na(value)) stop(name, " debe ser lógico.", call. = FALSE)
+  if (!is.logical(value) || length(value) != 1L || is.na(value)) stop(name, " debe ser l\u00f3gico.", call. = FALSE)
 }
 
 #' Sección colapsable corporativa con HTML nativo
@@ -37,7 +37,7 @@ racafeCollapsible <- function(id, title, open = FALSE, ..., icon = NULL, color =
   .rsh_ui_flag(open, "open")
   color <- .rsh_ui_text(color, "color")
   rgba <- tryCatch(grDevices::col2rgb(color, alpha = TRUE),
-    error = function(error) stop("color no es válido.", call. = FALSE))
+    error = function(error) stop("color no es v\u00e1lido.", call. = FALSE))
   color <- grDevices::rgb(rgba[1, 1], rgba[2, 1], rgba[3, 1], alpha = rgba[4, 1], maxColorValue = 255)
   if (!is.null(class)) class <- .rsh_ui_text(class, "class")
   if (is.character(icon)) icon <- shiny::icon(.rsh_ui_text(icon, "icon"))
@@ -59,7 +59,7 @@ racafeCollapsible <- function(id, title, open = FALSE, ..., icon = NULL, color =
 #' @return Resultado de enviar el mensaje al binding nativo del componente.
 #' @export
 racafeUpdateCollapsible <- function(session = shiny::getDefaultReactiveDomain(), id, open) {
-  if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
+  if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.", call. = FALSE)
   id <- .rsh_ui_text(id, "id")
   .rsh_ui_flag(open, "open")
   prefix <- session$ns("")

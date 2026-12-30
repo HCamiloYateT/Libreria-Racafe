@@ -20,6 +20,8 @@ jobs:
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
       TZ: UTC
+      # Las dependencias internas se distribuyen por GitHub, fuera de CRAN.
+      _R_CHECK_CRAN_INCOMING_: "false"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,6 +41,7 @@ jobs:
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: ${{ steps.plan.outputs.external }}
+          install-pandoc: true
           dependencies: '"hard"'
           cache: always
 

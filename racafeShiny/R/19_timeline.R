@@ -13,7 +13,7 @@
 
 .rsh_timeline_number <- function(value, name) {
   if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value < 0) {
-    stop(name, " debe ser un número finito no negativo.", call. = FALSE)
+    stop(name, " debe ser un n\u00famero finito no negativo.", call. = FALSE)
   }
 }
 
@@ -26,7 +26,7 @@
   value <- .rsh_ui_text(value, name)
   if (allow_auto && value == "auto") return(value)
   if (!grepl("^(0|[0-9]*\\.?[0-9]+(px|%|em|rem|vh|vw|dvh|dvw|ch|vmin|vmax))$", value)) {
-    stop(name, " debe ser una dimensión CSS no negativa o un número en píxeles.", call. = FALSE)
+    stop(name, " debe ser una dimensi\u00f3n CSS no negativa o un n\u00famero en p\u00edxeles.", call. = FALSE)
   }
   value
 }
@@ -67,8 +67,8 @@
   invalid <- list(value = NA_real_, label = NULL)
   if (is.null(value)) return(invalid)
   fail <- function() {
-    warning("date del evento «", id, "» no es válida. Use AAAA-MM-DD o AAAA-MM-DD HH:MM:SS.", call. = FALSE)
-    list(value = NA_real_, label = "Fecha inválida")
+    warning("date del evento \u00ab", id, "\u00bb no es v\u00e1lida. Use AAAA-MM-DD o AAAA-MM-DD HH:MM:SS.", call. = FALSE)
+    list(value = NA_real_, label = "Fecha inv\u00e1lida")
   }
   if (length(value) != 1L) return(fail())
   if ((is.atomic(value) || inherits(value, "POSIXlt")) && is.na(value)) return(invalid)
@@ -122,7 +122,7 @@
   }
   if (!length(metadata)) return(NULL)
   if (!is.list(metadata) || is.null(names(metadata)) || anyNA(names(metadata)) || any(!nzchar(names(metadata)))) {
-    stop("metadata debe ser una lista nombrada o contenido HTML explícito.", call. = FALSE)
+    stop("metadata debe ser una lista nombrada o contenido HTML expl\u00edcito.", call. = FALSE)
   }
   tags <- shiny::tags
   metadata <- Filter(.rsh_timeline_has_content, metadata)
@@ -144,7 +144,7 @@
 
 .rsh_timeline_expand <- function(expand, ids = NULL) {
   if (!is.character(expand) || anyNA(expand) || anyDuplicated(expand)) {
-    stop("expand debe ser una opción o un vector de identificadores únicos.", call. = FALSE)
+    stop("expand debe ser una opci\u00f3n o un vector de identificadores \u00fanicos.", call. = FALSE)
   }
   if (length(expand) == 1L && expand %in% c("none", "first", "last", "all")) return(list(mode = expand))
   ids_expand <- vapply(expand, .rsh_timeline_id, character(1), name = "expand")
@@ -190,7 +190,7 @@ racafeTimelineItem <- function(id, title, date = NULL, ..., subtitle = NULL, ico
                                separator = TRUE) {
   id <- .rsh_timeline_id(id, "id")
   title <- .rsh_ui_text(title, "title")
-  if (!nzchar(trimws(title))) stop("title no debe estar vacío.", call. = FALSE)
+  if (!nzchar(trimws(title))) stop("title no debe estar vac\u00edo.", call. = FALSE)
   if (!is.null(expanded)) .rsh_ui_flag(expanded, "expanded")
   .rsh_ui_flag(collapsible, "collapsible")
   .rsh_ui_flag(disabled, "disabled")
@@ -247,7 +247,7 @@ racafeTimelineItem <- function(id, title, date = NULL, ..., subtitle = NULL, ico
       tags$span(class = "racafe-timeline-marker", `data-custom-marker` = if (!is.null(item$marker)) "true",
         item$marker, if (is.null(item$marker)) shiny::tagList(
           tags$span(class = "racafe-timeline-marker-dot"),
-          tags$span(class = "racafe-timeline-marker-icon", if (is.null(item$icon)) "●" else item$icon),
+          tags$span(class = "racafe-timeline-marker-icon", if (is.null(item$icon)) "\u25cf" else item$icon),
           tags$span(class = "racafe-timeline-marker-number", position)))),
     tags$div(class = "racafe-timeline-card",
       tags$div(class = "racafe-timeline-item-header", title = item$tooltip,
@@ -412,8 +412,8 @@ racafeTimeline <- function(inputId, ..., items = NULL, title = "Historial de act
         tags$div(class = "racafe-timeline-count", hidden = if (!showCount) "hidden",
           if (count == 1L) "1 evento registrado" else paste(count, "eventos registrados"))),
       tags$div(class = "racafe-timeline-controls",
-        .rsh_timeline_control("expand", "Expandir todo", "⇊", FALSE),
-        .rsh_timeline_control("order", "Invertir orden cronológico", "↓", showOrder && count > 0L), headerActions)),
+        .rsh_timeline_control("expand", "Expandir todo", "\u21ca", FALSE),
+        .rsh_timeline_control("order", "Invertir orden cronol\u00f3gico", "\u2193", showOrder && count > 0L), headerActions)),
     tags$div(class = "racafe-timeline-scroll",
       tags$ol(class = "racafe-timeline-list", hidden = if (!count) "hidden", rows),
       tags$div(class = "racafe-timeline-empty", hidden = if (count) "hidden", emptyText)))
@@ -452,7 +452,7 @@ updateRacafeTimeline <- function(session = shiny::getDefaultReactiveDomain(), in
                                  subtitle = NULL, order = NULL, expand = NULL, accordion = NULL, showCount = NULL,
                                  showExpandAll = NULL, showOrder = NULL, preserveState = TRUE, action = NULL,
                                  ids = NULL, tz = "America/Bogota") {
-  if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
+  if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.", call. = FALSE)
   inputId <- .rsh_timeline_id(inputId, "inputId")
   prefix <- session$ns("")
   local_id <- if (nzchar(prefix) && startsWith(inputId, prefix)) substring(inputId, nchar(prefix) + 1L) else inputId
@@ -470,7 +470,7 @@ updateRacafeTimeline <- function(session = shiny::getDefaultReactiveDomain(), in
     message$action <- .rsh_timeline_choice(action, "action", c("replace", "add", "remove", "update"))
     if (action == "remove") {
       if (!is.null(items) || !is.character(ids) || !length(ids) || anyDuplicated(ids)) {
-        stop("action = 'remove' requiere ids únicos y omite items.", call. = FALSE)
+        stop("action = 'remove' requiere ids \u00fanicos y omite items.", call. = FALSE)
       }
       message$ids <- as.list(unname(vapply(ids, .rsh_timeline_id, character(1), name = "ids")))
     } else {

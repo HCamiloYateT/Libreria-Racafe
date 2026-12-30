@@ -12,8 +12,6 @@
 #' Nunca pasar credenciales como argumentos.
 #'
 #' @param bd Nombre de la base de datos. Por defecto `Sys.getenv("DB_NAME")`.
-#' @param server IP o hostname del servidor. Por defecto `Sys.getenv("DB_SERVER")`.
-#' @param port Puerto TCP. Por defecto `1433`.
 #' @return Objeto de conexion `DBIConnection`.
 #' @export
 #' @examples

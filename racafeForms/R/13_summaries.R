@@ -138,7 +138,7 @@ racafeNoticeList <- function(items = character(), type = c("info", "warning", "s
   .color <- function(value, name) {
     if (is.null(value)) return(NULL)
     value <- .rf_scalar(value, name)
-    if (grepl("[;{}<>]", value)) stop("Color CSS inválido.", call. = FALSE)
+    if (grepl("[;{}<>]", value)) stop("Color CSS inv\u00e1lido.", call. = FALSE)
     value
   }
   if (!is.null(swatches)) swatches <- vapply(swatches, .color, character(1), name = "swatches")
