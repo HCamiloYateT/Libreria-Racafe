@@ -280,3 +280,12 @@ test_that("load_modules valida entradas", {
   expect_error(load_modules(tempdir(), verbose = NA), "`verbose` debe ser")
   expect_error(load_modules(tempdir(), progress = NA), "`progress` debe ser")
 })
+
+test_that("ActualizarPaquetes compara solo los archivos que se instalan", {
+  archivos <- c("racafeCore/R/a.R" = "1", "racafeCore/README.md" = "2", "racafeCore/tests/t.R" = "3",
+                "racafeForms/R/a.R" = "4", "R/m.R" = "5", "docs/guia.md" = "6")
+  expect_identical(racafeCore:::.pq_archivos(archivos, "racafeCore"), c("R/a.R" = "1"))
+  expect_false("docs/guia.md" %in% names(racafeCore:::.pq_archivos(archivos, "racafeModulos")))
+  expect_true("R/m.R" %in% names(racafeCore:::.pq_archivos(archivos, "racafeModulos")))
+  expect_error(ActualizarPaquetes(NA), "`instalar` debe ser")
+})

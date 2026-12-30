@@ -7,6 +7,9 @@ export(load_modules)
 # ---- Utilidades Git ----
 export(PushInicial)
 
+# ---- Actualizacion de paquetes ----
+export(ActualizarPaquetes)
+
 # ---- Transformacion ----
 export(RecodificarTop)
 export(TopAbsoluto)

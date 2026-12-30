@@ -2,6 +2,11 @@
 
 Este paquete sigue **Semantic Versioning (SemVer)**: `MAJOR.MINOR.PATCH`.
 
+## 1.2.0 - 2026-12-30
+
+### Added
+- `ActualizarPaquetes()` instala desde GitHub solo los paquetes Racafé con cambios, incluido `racafeModulos`.
+
 ## 1.1.0 - 2026-12-28
 
 ### Added

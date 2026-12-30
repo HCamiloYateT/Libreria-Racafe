@@ -56,6 +56,15 @@ Si el repositorio es privado, use la autenticación de GitHub disponible en su
 entorno. En una sesión local que lo requiera, configure `GITHUB_PAT` de forma
 segura antes de instalar; no escriba el token en scripts ni lo confirme en Git.
 
+### Actualizar
+
+Con `racafeCore` >= 1.2.0 instalado, actualice solo los paquetes que cambiaron, incluido `racafeModulos`:
+
+```r
+racafeCore::ActualizarPaquetes(instalar = FALSE) # muestra qué se instalaría
+racafeCore::ActualizarPaquetes()
+```
+
 ### Desde un clon local
 
 Ejecute desde la raíz de `Libreria-Racafe`, donde están las ocho carpetas:
