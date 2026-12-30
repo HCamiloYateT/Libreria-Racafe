@@ -84,5 +84,5 @@ test_that("Flujo E2E core -> bd/drive -> graph/shiny -> forecast funciona con st
 
   expect_true(inherits(pron, "pronostico_racafe"))
   expect_true("resultados" %in% names(pron))
-  expect_true(nrow(pron$resultados) > 0)
+  expect_true(nrow(pron$resultados[["valor"]]) > 0)
 })

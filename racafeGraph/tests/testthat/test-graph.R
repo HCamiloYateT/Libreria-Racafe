@@ -84,6 +84,7 @@ test_that("ImprimirAnillo funciona con funcion = n", {
 test_that("ImprimirAnillo usa leyenda vertical centrada fuera del trazado", {
   df <- data.frame(cat = c("A","A","B","C","C","C"))
   p <- ImprimirAnillo(df, var_label = "cat", funcion = "n")
+  p <- plotly::plotly_build(p)
   expect_true(isTRUE(p$x$layout$showlegend))
   expect_equal(p$x$layout$legend$orientation, "v")
   expect_equal(p$x$layout$legend$x, 1.05)

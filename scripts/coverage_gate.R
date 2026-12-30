@@ -17,8 +17,13 @@ if (!requireNamespace("covr", quietly = TRUE)) {
 }
 
 medias <- vapply(pkgs, function(pkg) {
-  cov <- covr::package_coverage(path = pkg, quiet = FALSE)
-  as.numeric(covr::percent_coverage(cov))
+  tryCatch({
+    cov <- covr::package_coverage(path = pkg, quiet = FALSE)
+    as.numeric(covr::percent_coverage(cov))
+  }, error = function(e) {
+    message(pkg, ": ", conditionMessage(e))
+    NA_real_
+  })
 }, numeric(1))
 
 names(medias) <- pkgs
@@ -26,6 +31,10 @@ names(medias) <- pkgs
 cat("Cobertura por paquete (%):\n")
 print(round(medias, 2))
 
+if (any(!is.finite(medias))) {
+  stop("No se pudo medir la cobertura de: ",
+       paste(names(medias)[!is.finite(medias)], collapse = ", "), call. = FALSE)
+}
 promedio <- mean(medias)
 cat(sprintf("Cobertura promedio: %.2f%%\n", promedio))
 

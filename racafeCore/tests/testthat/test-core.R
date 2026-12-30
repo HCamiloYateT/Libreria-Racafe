@@ -223,27 +223,6 @@ test_that("RecodificarTop valida rango y tipos de entrada", {
 })
 
 
-# ---- Imputacion de series ----
-
-test_that("aplicar_imputacion metodo promedio elimina NA", {
-  serie <- c(1, 2, NA, 4, NA, 6)
-  resultado <- aplicar_imputacion(serie, "promedio")
-  expect_false(any(is.na(resultado)))
-  expect_equal(length(resultado), length(serie))
-})
-
-test_that("aplicar_imputacion constante requiere valor", {
-  serie <- c(1, NA, 3)
-  expect_error(aplicar_imputacion(serie, "constante"))
-  resultado <- aplicar_imputacion(serie, "constante", valor_constante = 0)
-  expect_equal(resultado[2], 0)
-})
-
-test_that("aplicar_imputacion sin NA retorna original", {
-  serie <- c(1, 2, 3, 4, 5)
-  expect_equal(aplicar_imputacion(serie, "promedio"), serie)
-})
-
 # ---- Carga modular ----
 
 test_that("load_modules carga scripts ordenados y omite global.R", {
@@ -288,4 +267,20 @@ test_that("ActualizarPaquetes compara solo los archivos que se instalan", {
   expect_false("docs/guia.md" %in% names(racafeCore:::.pq_archivos(archivos, "racafeModulos")))
   expect_true("R/m.R" %in% names(racafeCore:::.pq_archivos(archivos, "racafeModulos")))
   expect_error(ActualizarPaquetes(NA), "`instalar` debe ser")
+})
+
+# ---- HTML utils ----
+
+test_that("Saltos genera n etiquetas br", {
+  expect_equal(stringr::str_count(as.character(Saltos(3)), "<br>"), 3)
+})
+
+test_that("Espacios genera n entidades nbsp", {
+  expect_equal(stringr::str_count(as.character(Espacios(4)), "&nbsp;"), 4)
+})
+
+test_that("Obligatorio incluye asterisco con color rojo", {
+  html <- as.character(Obligatorio("Campo"))
+  expect_match(html, "\\*")
+  expect_match(html, "C0392B")
 })

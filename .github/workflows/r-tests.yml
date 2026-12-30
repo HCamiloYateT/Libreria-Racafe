@@ -1,112 +1,92 @@
-name: R tests (subpackages + integration + coverage)
+name: CI de R
 
 on:
   pull_request:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: racafe-r-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  testthat:
+  validate:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          - racafeCore
-          - racafeBD
-          - racafeDrive
-          - racafeGraph
-          - racafeForecast
-          - racafeShiny
-          - racafeForms
-          - racafeMail
-
+    timeout-minutes: 90
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: "false"
+      TZ: UTC
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
 
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - name: Determinar paquetes y validar ejemplos Markdown
+        id: plan
+        run: Rscript scripts/ci_plan.R
+
+      - name: Resolver únicamente dependencias externas
+        if: steps.plan.outputs.check != ''
+        uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: |
-            any::devtools
-            any::remotes
+          packages: ${{ steps.plan.outputs.external }}
+          dependencies: '"hard"'
+          cache: always
 
-      - name: Install local Racafe dependencies
+      - name: Instalar el código local en orden de dependencia
+        id: install
+        if: steps.plan.outputs.check != ''
         run: |
-          Rscript -e 'remotes::install_local(c("racafeCore", "racafeGraph", "racafeBD", "racafeDrive", "racafeForecast", "racafeShiny", "racafeForms", "racafeMail"), dependencies = TRUE, upgrade = "never", force = TRUE)'
+          for pkg in ${{ steps.plan.outputs.install }}; do
+            R CMD INSTALL "$pkg"
+          done
+          Rscript -e 'if (!requireNamespace("racafeModulos", quietly = TRUE)) message("Integración opcional con racafeModulos omitida")'
 
-      - name: Run devtools::test
-        run: |
-          Rscript -e "devtools::test(pkg = '${{ matrix.package }}', stop_on_failure = TRUE)"
-
-  integration-e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            any::testthat
-            any::remotes
-            any::mockery
-            any::plotly
-            any::forecast
-            any::zoo
-
-      - name: Install local Racafe dependencies
-        run: |
-          Rscript -e 'remotes::install_local(c("racafeCore", "racafeGraph", "racafeBD", "racafeDrive", "racafeForecast", "racafeShiny", "racafeForms", "racafeMail"), dependencies = TRUE, upgrade = "never", force = TRUE)'
-
-      - name: Validate function documentation
+      - name: Validar ayuda de los ocho paquetes
         run: Rscript scripts/check_documentation.R
 
-      - name: Run E2E integration tests
+      - name: R CMD check y pruebas unitarias
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: Rscript {0}
         run: |
-          Rscript scripts/run_integration_tests.R
+          packages <- strsplit("${{ steps.plan.outputs.check }}", " ")[[1]]
+          ok <- vapply(packages, function(pkg) {
+            tryCatch({
+              rcmdcheck::rcmdcheck(pkg, args = c("--no-manual", "--as-cran"), error_on = "warning")
+              TRUE
+            }, error = function(e) {
+              message(pkg, ": ", conditionMessage(e))
+              FALSE
+            })
+          }, logical(1))
+          if (!all(ok)) stop("Fallaron: ", paste(packages[!ok], collapse = ", "))
 
-  coverage-gate:
-    runs-on: ubuntu-latest
-    env:
-      MIN_COVERAGE: "75"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Integración E2E
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: Rscript scripts/run_integration_tests.R
 
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            any::covr
-            any::remotes
-            any::devtools
-
-      - name: Install local Racafe dependencies
-        run: |
-          Rscript -e 'remotes::install_local(c("racafeCore", "racafeGraph", "racafeBD", "racafeDrive", "racafeForecast", "racafeShiny", "racafeForms", "racafeMail"), dependencies = TRUE, upgrade = "never", force = TRUE)'
-
-      - name: Compute baseline coverage from base branch (pull_request only)
-        if: github.event_name == 'pull_request'
-        run: |
-          BASE_REF="${{ github.base_ref }}"
-          git checkout "origin/${BASE_REF}"
-          Rscript -e "cov <- covr::package_coverage(path = c('racafeCore','racafeBD','racafeDrive','racafeGraph','racafeForecast','racafeShiny')); cat(as.numeric(covr::percent_coverage(cov)), file = 'baseline_coverage.txt')"
-          git checkout "${{ github.sha }}"
-
-      - name: Validate coverage threshold and non-regression
+      - name: Cobertura y comparación con la base
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
-          BASELINE_COVERAGE_FILE: baseline_coverage.txt
+          BASELINE_COVERAGE_FILE: ${{ runner.temp }}/baseline.txt
         run: |
-          Rscript scripts/coverage_gate.R "$MIN_COVERAGE" racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny
+          packages=(racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+            (cd "$RUNNER_TEMP/base" && Rscript -e '
+              scores <- vapply(commandArgs(TRUE), function(pkg)
+                as.numeric(covr::percent_coverage(covr::package_coverage(path = pkg))), numeric(1))
+              stopifnot(all(is.finite(scores)))
+              writeLines(sprintf("%.12f", mean(scores)), Sys.getenv("BASELINE_COVERAGE_FILE"))
+            ' "${packages[@]}")
+          fi
+          Rscript scripts/coverage_gate.R 75 "${packages[@]}"
