@@ -126,7 +126,7 @@ Rscript scripts/run_integration_tests.R
 GitHub Actions valida los ejemplos y la ayuda. En cambios de código ejecuta
 `R CMD check` con pruebas unitarias, integración y cobertura. En cada PR comprueba
 los paquetes afectados y sus dependientes. En main comprueba los ocho.
-La meta de cobertura es 75 % por paquete, sin retrocesos en los seis originales.
+Se exige al menos 75 % de cobertura y se impiden retrocesos en cada uno de los seis paquetes originales.
 Consulte la [política de cobertura](docs/dependency-policy.md#cobertura).
 El entorno de
 desarrollo se registra en [`renv.lock`](./renv.lock); la política de dependencias

@@ -290,6 +290,8 @@ test_that("simular actualizaciones no instala y una segunda ejecución es idempo
   llamadas <- 0L
   consulta <- function(repo, ruta) {
     if (ruta == "commits/main") return(list(sha = "nuevo"))
+    if (endsWith(repo, "/racafeModulos")) return(list(tree = data.frame(
+      type = "blob", sha = "estable", path = "R/modulos.R")))
     list(tree = data.frame(type = "blob", sha = if (grepl("anterior", ruta)) "a" else "b",
                            path = c("racafeGraph/R/g.R", "racafeCore/README.md")))
   }
@@ -350,4 +352,49 @@ test_that("un módulo sin historial remoto y una instalación fallida se disting
   local_mocked_bindings(install_github = function(...) stop("fallo simulado"), .package = "remotes")
   expect_warning(invisible(capture.output(resultado <- ActualizarPaquetes())), "fallo simulado")
   expect_equal(resultado$Paquete[resultado$Estado == "Error"], "racafeModulos")
+})
+
+test_that("los cruces validan claves y conservan las filas del lado solicitado", {
+  a <- data.frame(id = 1:2)
+  b <- list(data.frame(id = 2:3))
+  expect_equal(left_join_all(a, b, "id", "inner")$id, 2L)
+  expect_setequal(left_join_all(a, b, "id", "right")$id, 2:3)
+  expect_setequal(left_join_all(a, b, "id", "full")$id, 1:3)
+  expect_error(left_join_all(a, b, "id", "otro"), "type")
+  expect_error(left_join_all(a, list(), "id"), "y_list")
+  expect_error(left_join_all(a, list(NULL), "id"), "y_list")
+  expect_error(left_join_all(a, b, ""), "by")
+  expect_error(left_join_all(NULL, b, "id"), "data.frame")
+  expect_error(TopAbsoluto(a, id, id, "sum", n = 0, nom_var = "grupo"), "n")
+  expect_error(TopAbsoluto(a, id, id, "sum", nom_var = ""), "nom_var")
+})
+
+test_that("el cargador reintenta dependencias y cierra el progreso al fallar", {
+  dir <- withr::local_tempdir()
+  expect_message(vacio <- load_modules(dir), "No se encontraron")
+  expect_equal(vacio$ok, 0)
+  writeLines("stopifnot(.rf_prueba_base == 2)", file.path(dir, "a.R"))
+  writeLines(".rf_prueba_base <- 2", file.path(dir, "b.R"))
+  withr::defer(rm(list = ".rf_prueba_base", envir = globalenv()))
+  expect_message(ok <- load_modules(dir, verbose = TRUE), "RETRY")
+  expect_equal(ok$ok, 2L)
+  writeLines("stop('error de prueba')", file.path(dir, "c.R"))
+  invisible(capture.output(parcial <- suppressMessages(load_modules(dir, progress = TRUE))))
+  expect_equal(parcial$ok, 2L)
+  expect_equal(basename(parcial$fallidos), "c.R")
+})
+
+test_that("la búsqueda respeta la extensión y no se instalan paquetes en pruebas", {
+  expect_error(Loadpkg(NA_character_), "pkg")
+  expect_true(unname(Loadpkg("stats")))
+  expect_identical(UnirCadenas(c("a", "b"), collapse = "/"), "a/b")
+  expect_identical(SiError_0(log(-1)), 0)
+  expect_true(is.na(Moda(NA_real_)))
+  skip_if(!nzchar(Sys.which("grep")))
+  dir <- withr::local_tempdir()
+  writeLines("resultado", file.path(dir, "demo.R"))
+  writeLines("resultado", file.path(dir, "demo.txt"))
+  encontrados <- buscar_cadena("resultado", dir)
+  expect_length(encontrados, 1L)
+  expect_match(encontrados, "demo.R", fixed = TRUE)
 })

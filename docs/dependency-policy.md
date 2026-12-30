@@ -36,17 +36,13 @@ El control de calidad exige que pasen las pruebas, la ayuda y R CMD check sin
 errores ni advertencias. La admisión a CRAN queda fuera del flujo porque los
 paquetes internos se distribuyen por GitHub.
 
-La meta es 75 % por paquete para Core, BD, Drive, Graph, Forecast y Shiny.
-Cada ejecución automática exige los mínimos registrados en
-[`coverage_floor.csv`](../scripts/coverage_floor.csv). En una PR se exige además
-igualar o superar la cobertura de cada paquete en la base, redondeada a dos
-decimales. Si la base es anterior a la política, se usan las referencias iniciales.
-Una medición ausente o fallida bloquea la ejecución. El resumen de Actions indica
-cuántos puntos faltan para la meta. Al mejorar la cobertura, suba el mínimo
-registrado para proteger también los cambios directos a main.
+Se exige un mínimo del 75 % en cada uno de los seis paquetes originales.
+En cada PR se compara además la cobertura por paquete con su base. Una mejora
+en otra librería no compensa una caída. Una medición ausente en el código
+propuesto bloquea la ejecución. El resumen de Actions muestra el margen
+en puntos porcentuales sobre el mínimo exigido.
 
-Para exigir 75 % en todos los paquetes, ejecute **CI de R** desde Actions con
-la opción estricta activada o use este comando desde la raíz.
+Para comprobar el mínimo desde la raíz, use el siguiente comando.
 
 ```sh
 Rscript scripts/coverage_gate.R 75 racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny

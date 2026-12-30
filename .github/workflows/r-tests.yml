@@ -5,11 +5,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      strict:
-        description: Exigir al menos el 75 % en cada paquete
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -85,12 +80,10 @@ jobs:
       - name: Cobertura y comparación con la base
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
-          STRICT: ${{ inputs.strict }}
+          COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          mode=(--progressive)
-          if [[ "$STRICT" == true ]]; then mode=(); fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             export COVERAGE_BASE="$RUNNER_TEMP/base"
             git worktree add --detach "$COVERAGE_BASE" HEAD^1
           fi
-          Rscript scripts/coverage_gate.R "${mode[@]}" 75 racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny
+          Rscript scripts/coverage_gate.R 75 racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny
