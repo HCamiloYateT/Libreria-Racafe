@@ -284,3 +284,70 @@ test_that("Obligatorio incluye asterisco con color rojo", {
   expect_match(html, "\\*")
   expect_match(html, "C0392B")
 })
+
+test_that("simular actualizaciones no instala y una segunda ejecución es idempotente", {
+  actual <- FALSE
+  llamadas <- 0L
+  consulta <- function(repo, ruta) {
+    if (ruta == "commits/main") return(list(sha = "nuevo"))
+    list(tree = data.frame(type = "blob", sha = if (grepl("anterior", ruta)) "a" else "b",
+                           path = c("racafeGraph/R/g.R", "racafeCore/README.md")))
+  }
+  local_mocked_bindings(
+    .gh_consultar = consulta,
+    .pq_commit = function(paquete) if (actual) "nuevo" else "anterior",
+    .pq_version = function(paquete) if (actual) "2" else "1"
+  )
+  local_mocked_bindings(install_github = function(repo, subdir, ref, ...) {
+    llamadas <<- llamadas + 1L
+    expect_identical(subdir, "racafeGraph")
+    expect_identical(ref, "nuevo")
+    actual <<- TRUE
+  }, .package = "remotes")
+  invisible(capture.output(plan <- ActualizarPaquetes(FALSE)))
+  expect_identical(llamadas, 0L)
+  expect_equal(plan$Paquete[plan$Estado == "Pendiente"], "racafeGraph")
+  invisible(capture.output(informe <- ActualizarPaquetes()))
+  expect_identical(informe$Estado[informe$Paquete == "racafeGraph"], "Instalado")
+  invisible(capture.output(repetido <- ActualizarPaquetes()))
+  expect_false(any(repetido$Estado %in% c("Pendiente", "Instalado", "Error")))
+  expect_identical(llamadas, 1L)
+})
+
+test_that("valores faltantes e identificadores conservan su significado", {
+  expect_equal(SumaEstricta(c(1, 2)), 3)
+  expect_true(is.na(SumaEstricta(c(1, NA))))
+  expect_equal(ValorOCero(NULL), 0)
+  expect_equal(ValorOCero(NA), 0)
+  expect_equal(ValorOCero(-4), -4)
+  expect_identical(IdentificadorTexto(c(1e9, NA)), c("1000000000", NA_character_))
+  expect_identical(IdentificadorTexto("0012"), "0012")
+  expect_equal(FechaTexto("2024-02-29", "%d/%m/%Y"), "29/02/2024")
+})
+
+test_that("clasificación y acciones conservan las filas de origen", {
+  ventas <- data.frame(grupo = c("A", "A", "B", "C"), monto = c(10, 20, 4, 1))
+  top <- TopRelativo(ventas, grupo, monto, "sum", pct_min = 0.2, nom_var = "segmento")
+  expect_equal(top$segmento, c("A", "A", "OTROS", "OTROS"))
+  expect_equal(TopAbsoluto(ventas, grupo, monto, "mean", n = 1, nom_var = "seg")$seg, top$segmento)
+  expect_error(TopAbsoluto(ventas, grupo, monto, "max", nom_var = "x"), "fun_Top")
+  tabla <- AdicionarBotones(ventas, c("Ver detalle", "Editar"))
+  expect_equal(tabla$grupo, ventas$grupo)
+  expect_true(all(grepl('data-accion="Ver detalle"', tabla$ver_detalle, fixed = TRUE)))
+  expect_error(AdicionarBotones(ventas, ""), "botones")
+  expect_error(bind_rows_na(ventas, "invalido"), "posiciones")
+  expect_message(RevisarDuplicados(ventas, ventas, "monto"), "Sin duplicados")
+  expect_error(RevisarDuplicados(ventas, ventas, character()), "by")
+})
+
+test_that("un módulo sin historial remoto y una instalación fallida se distinguen", {
+  local_mocked_bindings(
+    .gh_consultar = function(repo, ruta) list(sha = "actual"),
+    .gh_archivos = function(repo, commit) character(),
+    .pq_commit = function(paquete) if (paquete != "racafeModulos") "actual",
+    .pq_version = function(paquete) if (paquete == "racafeModulos") NA_character_ else "1"
+  )
+  local_mocked_bindings(install_github = function(...) stop("fallo simulado"), .package = "remotes")
+  expect_warning(invisible(capture.output(resultado <- ActualizarPaquetes())), "fallo simulado")
+  expect_equal(resultado$Paquete[resultado$Estado == "Error"], "racafeModulos")
+})

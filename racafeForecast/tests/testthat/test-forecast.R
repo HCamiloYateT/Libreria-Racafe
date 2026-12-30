@@ -109,6 +109,12 @@ test_that("Pronosticar retorna objeto pronostico_racafe", {
   expect_true(inherits(pron, "pronostico_racafe"))
   expect_true("resultados" %in% names(pron))
   expect_true("ventas" %in% pron$columnas)
+  metricas <- PronMetricas(pron)
+  mejor <- PronSeleccionar(pron)
+  expect_equal(PronMetricas(mejor)$rmse, min(metricas$rmse, na.rm = TRUE))
+  expect_equal(nrow(PronSerie(mejor)), 6)
+  expect_equal(nrow(PronMensual(mejor)), 6)
+  expect_equal(mean(PronPatronMes(mejor)$indice), 1)
 })
 
 # ---- PronMetricas ----
@@ -163,4 +169,38 @@ test_that("aplicar_imputacion constante requiere valor", {
 test_that("aplicar_imputacion sin NA retorna original", {
   serie <- c(1, 2, 3, 4, 5)
   expect_equal(aplicar_imputacion(serie, "promedio"), serie)
+})
+
+test_that("BG/NBD estima compras y actividad para clientes con y sin recompra", {
+  x <- data.frame(Frecuencia = rep(0:5, 5), tx = rep(c(0, 1, 3, 6, 8, 10), 5),
+                  T = rep(11:15, each = 6))
+  expect_error(AjustarBGNBD(x[1:4, ]), "20 clientes")
+  modelo <- AjustarBGNBD(x)
+  expect_equal(modelo$Clientes, 30)
+  expect_equal(modelo$Convergencia, 0)
+  expect_true(all(modelo$parametros > 0))
+  pron <- PredecirBGNBD(x[1:6, ], list(parametros = c(r = 1, alpha = 10, a = 2, b = 3)), 4)
+  expect_equal(pron$ProbActivo[1], 1)
+  expect_true(all(pron$ProbActivo >= 0 & pron$ProbActivo <= 1))
+  expect_true(all(is.finite(pron$ComprasEsperadas) & pron$ComprasEsperadas > 0))
+})
+
+test_that("las reglas de cesta respetan soporte, límites y validación independiente", {
+  x <- data.frame(Cesta = c(1,1,1,2,2,2,3,4,5), Item = c(1,2,3,1,2,3,1,2,3))
+  modelo <- ConjuntosFrecuentes(x, 1:5, minimo = 2)
+  expect_equal(modelo$conjuntos[["1,2,3"]]$cuenta, 2)
+  expect_error(ConjuntosFrecuentes(x, 1:5, soporte = -1), "soporte")
+  expect_error(ConjuntosFrecuentes(x, 1:5, limite = 1), "candidatos")
+  expect_error(ReglasAsociacion(modelo, limite = 1), "candidatas")
+  reglas <- ReglasAsociacion(modelo, confianza = 0, lift = 0)
+  expect_equal(nrow(reglas), 12)
+  expect_true(all(reglas$Qvalor >= reglas$Pvalor))
+  par <- subset(reglas, Antecedente == "1" & Consecuente == "2")
+  expect_equal(par$Confianza, 2/3)
+  expect_equal(par$Soporte, 2/5)
+  val <- ValidarReglasAsociacion(par, x, 2:5)
+  expect_equal(val$ConfianzaValidacion, 1/2)
+  expect_equal(val$SoporteValidacion, 1/4)
+  expect_true(is.na(ValidarReglasAsociacion(par, x, integer())$LiftValidacion))
+  expect_equal(nrow(ReglasAsociacion(ConjuntosFrecuentes(x, integer()))), 0)
 })

@@ -123,9 +123,12 @@ externos:
 Rscript scripts/run_integration_tests.R
 ```
 
-Los flujos de GitHub Actions ejecutan `R CMD check` y pruebas unitarias para los
-ocho paquetes, además de pruebas E2E del monorepo. El umbral de cobertura del
-75 % conserva su alcance sobre los seis paquetes originales. El entorno de
+GitHub Actions valida los ejemplos y la ayuda. En cambios de código ejecuta
+`R CMD check` con pruebas unitarias, integración y cobertura. En cada PR comprueba
+los paquetes afectados y sus dependientes. En main comprueba los ocho.
+La meta de cobertura es 75 % por paquete, sin retrocesos en los seis originales.
+Consulte la [política de cobertura](docs/dependency-policy.md#cobertura).
+El entorno de
 desarrollo se registra en [`renv.lock`](./renv.lock); la política de dependencias
 está en [`docs/dependency-policy.md`](./docs/dependency-policy.md).
 
