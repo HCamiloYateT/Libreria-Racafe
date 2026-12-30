@@ -2,7 +2,7 @@
   "use strict";
   if (window.racafeShinyLoaders) return;
   window.racafeShinyLoaders = true;
-  var host, active = false, startupDone = false, busy = false;
+  var host, active = false, mounted = false, startupDone = false, busy = false;
   function configs() { return Array.from(document.querySelectorAll(".rsh-loader-config")); }
   function first(flag) { return configs().find(function (config) { return config.dataset[flag] === "true"; }); }
   function otherWaiters() {
@@ -42,6 +42,8 @@
       if (previous) previous.remove();
       seen.set(overlay.parentElement, overlay);
     });
+    // Al cerrar su preloader, bs4Dash puede retirar también esta tarjeta con R aún ocupado: se vuelve a mostrar.
+    if (active && mounted && !host.querySelector(".waiter-overlay")) active = false;
     if (otherWaiters().length) hide();
     else if (busy) show(first("busy"), "calculando");
   }
@@ -58,6 +60,7 @@
     host.hidden = false; host.setAttribute("aria-busy", "true"); active = true;
     window.waiter.show({ id: host.id, html: template.innerHTML, color: "rgba(255,255,255,0.65)",
       hideOnRender: false, hideOnError: false, hideOnSilentError: false, fadeOut: false });
+    mounted = Boolean(host.querySelector(".waiter-overlay"));
   }
   function hide() {
     if (!host || !active) return;

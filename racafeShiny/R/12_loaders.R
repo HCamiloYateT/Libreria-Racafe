@@ -18,10 +18,10 @@
 .rsh_loader_flag <- function(value, name) {
   if (!is.logical(value) || length(value) != 1L || is.na(value)) stop(name, " debe ser lógico.", call. = FALSE)
 }
-.rsh_loader_logo <- "racafe-shiny-loaders-1.2.0/logo2.png"
+.rsh_loader_logo <- "racafe-shiny-loaders-1.2.1/logo2.png"
 
 .rsh_loader_dependency <- function() {
-  htmltools::htmlDependency("racafe-shiny-loaders", "1.2.0",
+  htmltools::htmlDependency("racafe-shiny-loaders", "1.2.1",
     src = c(file = system.file("loaders", package = "racafeShiny")),
     script = "loaders.js", stylesheet = "loaders.css")
 }

@@ -22,6 +22,10 @@ const path = require('path');
   await page.waitForSelector('#rsh-loader-host .waiter-overlay .rsh-loader-card');
   await page.evaluate(() => jQuery(document).trigger('shiny:busy'));
   if (await page.locator('#rsh-loader-host .waiter-overlay').count() !== 1) throw Error('Loader duplicado');
+  // Si otro cierre retira la tarjeta con el servidor ocupado, vuelve a mostrarse.
+  await page.evaluate(() => document.querySelector('#rsh-loader-host .waiter-overlay').remove());
+  await page.waitForSelector('#rsh-loader-host .waiter-overlay .rsh-loader-card', {timeout:3000});
+  if (await page.locator('#rsh-loader-host .waiter-overlay').count() !== 1) throw Error('Loader duplicado al reponer');
   await page.evaluate(() => jQuery(document).trigger('shiny:idle'));
   await page.waitForFunction(() => document.getElementById('rsh-loader-host').hidden);
   // La intención de cálculo se muestra antes de recibir el evento busy del servidor.

@@ -7,7 +7,7 @@ test_that("los doce preloaders tienen contenido seguro y recursos locales", {
     expect_match(as.character(preset$html), 'role="status"', fixed = TRUE)
     expect_false(grepl("https://", as.character(preset$html), fixed = TRUE))
     expect_length(htmltools::htmlDependencies(preset$html), 1L)
-    expect_match(as.character(preset$html), 'src="racafe-shiny-loaders-1.2.0/logo2.png"', fixed = TRUE)
+    expect_match(as.character(preset$html), 'src="racafe-shiny-loaders-1.2.1/logo2.png"', fixed = TRUE)
     expect_match(as.character(preset$html), .rsh_loader_messages[[type]], fixed = TRUE)
   }
   html <- as.character(racafePreloader(text = htmltools::HTML("<script>alert(1)</script>"))$html)
@@ -72,7 +72,7 @@ test_that("el logo predeterminado se puede reemplazar u ocultar explícitamente"
   expect_false(grepl("<img", as.character(racafePreloader(show_logo = FALSE)$html), fixed = TRUE))
   custom <- as.character(racafePreloader(logo = "img/otro.png")$html)
   expect_match(custom, 'src="img/otro.png"', fixed = TRUE)
-  expect_match(custom, 'data-rsh-fallback="racafe-shiny-loaders-1.2.0/logo2.png"', fixed = TRUE)
+  expect_match(custom, 'data-rsh-fallback="racafe-shiny-loaders-1.2.1/logo2.png"', fixed = TRUE)
   expect_false(grepl("<img", as.character(racafeLoaderUI(show_logo = FALSE)), fixed = TRUE))
   expect_error(racafePreloader(show_logo = NA))
   expect_error(racafeLoaderUI(show_logo = 1))
