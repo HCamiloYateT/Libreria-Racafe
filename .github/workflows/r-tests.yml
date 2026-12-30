@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      strict:
+        description: Exigir al menos el 75 % en cada paquete
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -80,16 +85,12 @@ jobs:
       - name: Cobertura y comparación con la base
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
-          BASELINE_COVERAGE_FILE: ${{ runner.temp }}/baseline.txt
+          STRICT: ${{ inputs.strict }}
         run: |
-          packages=(racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny)
+          mode=(--progressive)
+          if [[ "$STRICT" == true ]]; then mode=(); fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
-            (cd "$RUNNER_TEMP/base" && Rscript -e '
-              scores <- vapply(commandArgs(TRUE), function(pkg)
-                as.numeric(covr::percent_coverage(covr::package_coverage(path = pkg))), numeric(1))
-              stopifnot(all(is.finite(scores)))
-              writeLines(sprintf("%.12f", mean(scores)), Sys.getenv("BASELINE_COVERAGE_FILE"))
-            ' "${packages[@]}")
+            export COVERAGE_BASE="$RUNNER_TEMP/base"
+            git worktree add --detach "$COVERAGE_BASE" HEAD^1
           fi
-          Rscript scripts/coverage_gate.R 75 "${packages[@]}"
+          Rscript scripts/coverage_gate.R "${mode[@]}" 75 racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny
