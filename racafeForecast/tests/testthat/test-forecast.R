@@ -33,7 +33,7 @@ test_that("constante sin valor_constante genera error", {
 test_that("metodo invalido genera error claro", {
   expect_error(
     aplicar_imputacion(c(1, NA), "metodo_inventado"),
-    "metodo_inventado"
+    "promedio.*mediana.*interpolacion"
   )
 })
 
@@ -142,4 +142,25 @@ test_that(".calcular_metricas maneja ceros en denominador de MAPE", {
   pred <- c(1, 11, 21)
   res  <- racafeForecast:::.calcular_metricas(real, pred)
   expect_true(!is.nan(res$mape))
+})
+
+# ---- Imputacion de series ----
+
+test_that("aplicar_imputacion metodo promedio elimina NA", {
+  serie <- c(1, 2, NA, 4, NA, 6)
+  resultado <- aplicar_imputacion(serie, "promedio")
+  expect_false(any(is.na(resultado)))
+  expect_equal(length(resultado), length(serie))
+})
+
+test_that("aplicar_imputacion constante requiere valor", {
+  serie <- c(1, NA, 3)
+  expect_error(aplicar_imputacion(serie, "constante"))
+  resultado <- aplicar_imputacion(serie, "constante", valor_constante = 0)
+  expect_equal(resultado[2], 0)
+})
+
+test_that("aplicar_imputacion sin NA retorna original", {
+  serie <- c(1, 2, 3, 4, 5)
+  expect_equal(aplicar_imputacion(serie, "promedio"), serie)
 })

@@ -5,11 +5,17 @@ library(racafeBD)
 # Tests — racafeBD: conexion y operaciones de base de datos
 # ============================================================
 
-test_that("ConectarBD falla sin DB_UID o DB_PWD", {
-  withr::with_envvar(
-    list(DB_UID = "", DB_PWD = ""),
-    expect_error(ConectarBD(), "DB_UID")
+test_that("ConectarBD transmite las credenciales y propaga el rechazo del controlador", {
+  withr::local_envvar(c(DB_USER = "usuario_prueba", DB_PASSWORD = "", DB_PORT = "3306"))
+  local_mocked_bindings(
+    dbConnect = function(drv, user, password, ...) {
+      expect_identical(user, "usuario_prueba")
+      expect_identical(password, "")
+      stop("Credenciales rechazadas por el controlador")
+    },
+    .package = "DBI"
   )
+  expect_error(ConectarBD(), "Credenciales rechazadas por el controlador")
 })
 
 test_that("EscribirDatos valida que df sea data.frame", {

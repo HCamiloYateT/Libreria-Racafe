@@ -21,7 +21,7 @@ Imports:
     odbc,
     janitor
 Suggests:
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.0),
     withr,
     RSQLite
 Config/testthat/edition: 3

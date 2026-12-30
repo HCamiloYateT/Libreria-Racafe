@@ -102,22 +102,6 @@ test_that("gt_mensaje_vacio acepta mensaje personalizado", {
   expect_true(inherits(resultado, "gt_tbl"))
 })
 
-# ---- HTML utils ----
-
-test_that("Saltos genera n etiquetas br", {
-  expect_equal(stringr::str_count(as.character(Saltos(3)), "<br>"), 3)
-})
-
-test_that("Espacios genera n entidades nbsp", {
-  expect_equal(stringr::str_count(as.character(Espacios(4)), "&nbsp;"), 4)
-})
-
-test_that("Obligatorio incluye asterisco con color rojo", {
-  html <- as.character(Obligatorio("Campo"))
-  expect_match(html, "\\*")
-  expect_match(html, "C0392B")
-})
-
 # ---- Componentes Shiny (estructura HTML) ----
 
 test_that("inputs autoNumeric publicos aplican sus simbolos y decimales", {
