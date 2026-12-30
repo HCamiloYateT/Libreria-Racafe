@@ -1,3 +1,7 @@
+# racafeShiny 1.7.3 — Loader durante el arranque
+
+- `racafeLoaderUI()` conserva la tarjeta de cálculo cuando bs4Dash cierra su preloader y el servidor sigue ocupado.
+
 # racafeShiny 1.7.2 — Ejemplo de integración
 
 - Simplifica el encabezado de `racafeDemoPreloaders()` y muestra el ejemplo de cuatro segundos con la selección actual.
