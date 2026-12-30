@@ -340,7 +340,7 @@ test_that("importar el adaptador stdin no envía ni consume la entrada", {
 
 test_that("las cuatro plantillas internas del paquete comparten identidad configurable", {
   skip_if_not_installed("xml2")
-  cfg <- racafeMailConfig(version = "0.2.0", color = "#123456", color_fondo = "#eeeeee",
+  cfg <- racafeMailConfig(version = as.character(utils::packageVersion("racafeMail")), color = "#123456", color_fondo = "#eeeeee",
                          color_texto = "#121212", empresa = "Marca & nueva", logo_url = "https://example.org/otro.png",
                          firma_url = "https://example.org/firma.png", pie = "Pie & nuevo", entorno = "true",
                          remitente = "", credenciales = "")

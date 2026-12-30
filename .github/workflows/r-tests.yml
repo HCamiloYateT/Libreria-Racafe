@@ -21,7 +21,7 @@ jobs:
       _R_CHECK_FORCE_SUGGESTS_: "false"
       TZ: UTC
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
           persist-credentials: false

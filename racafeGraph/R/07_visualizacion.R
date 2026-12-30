@@ -6,6 +6,13 @@
 
 # ---- Paletas de colores ----
 
+# Colores corporativos Racafe
+.COLORES_RACAFE <- c(
+  "#28B78D", "#1A7A5E", "#85D4BE", "#0D4F3C",
+  "#5BC8A8", "#3DA882", "#A8E6D4", "#145C46",
+  "#6ECFB5", "#2E9E74"
+)
+
 #' Generar paleta de colores corporativos Racafe
 #'
 #' @param n Numero de colores requeridos. Maximo 10.
@@ -17,11 +24,11 @@
 ColoresRacafe <- function(n = 10) {
   n <- as.integer(n)
   if (n < 1) stop("n debe ser mayor o igual a 1.", call. = FALSE)
-  if (n > length(racafeCore::colores_corporativos())) {
+  if (n > length(.COLORES_RACAFE)) {
     # Interpolar si se piden mas colores que los disponibles
-    colorRampPalette(racafeCore::colores_corporativos())(n)
+    grDevices::colorRampPalette(.COLORES_RACAFE)(n)
   } else {
-    racafeCore::colores_corporativos()[seq_len(n)]
+    .COLORES_RACAFE[seq_len(n)]
   }
 }
 
@@ -35,7 +42,7 @@ ColoresRacafe <- function(n = 10) {
 #' ColoresGreenBlue(seq(0, 1, length.out = 5))
 #' ColoresGreenBlue(1:10)
 ColoresGreenBlue <- function(value) {
-  paleta <- colorRampPalette(c("#28B78D", "#1A5276"))(100)
+  paleta <- grDevices::colorRampPalette(c("#28B78D", "#1A5276"))(100)
   rango  <- range(value, na.rm = TRUE)
 
   if (rango[1] == rango[2]) {
@@ -322,7 +329,7 @@ ImprimeSankey <- function(data, vars, fun, var = NULL, colores) {
   if (missing(colores)) {
     colores <- ColoresRacafe(min(n_nodos, 10))
     if (n_nodos > 10) {
-      colores <- colorRampPalette(colores)(n_nodos)
+      colores <- grDevices::colorRampPalette(colores)(n_nodos)
     }
   }
 

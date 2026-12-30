@@ -41,7 +41,7 @@ for (path in git(c("ls-files", "'*.md'"))) {
 }
 deps <- unique(unlist(lapply(packages, fields, keys = c(hard, "Suggests"))))
 external <- union(setdiff(deps, c("R", packages, "racafeModulos")),
-                  c("sessioninfo", "rcmdcheck", "covr", "mockery", "RMySQL"))
+                  c("sessioninfo", "rcmdcheck", "covr", "mockery"))
 stopifnot(all(grepl("^[A-Za-z][A-Za-z0-9.]*$", external)))
 output <- c(paste0("check=", paste(check, collapse = " ")),
             paste0("install=", paste(packages, collapse = " ")),
