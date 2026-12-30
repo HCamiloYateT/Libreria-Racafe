@@ -3,9 +3,11 @@ test_that("APP_SINGLE muestra la demo con identidad corporativa y sin controles 
   skip_if_not_installed("racafeForms", "0.8.0")
   ui <- as.character(.rsh_single_ui(list(marca = "logo2.png", logo = "logo.png", recursos = NULL)))
   for (elemento in c("template-brand", "template-main", "template-user", "app-badge--demo", "main-footer",
-                     "BTN_Actualizar", "BTN_Descargar", "BTN_Ayuda", "demo-vista", "demo-codigo", "demo-probar")) {
+                     "demo-descargar", "demo-vista", "demo-codigo", "demo-probar")) {
     expect_match(ui, elemento, fixed = TRUE)
   }
+  header <- as.character(.rsh_single_header("Demo", "logo2.png"))
+  expect_false(grepl("BTN_|menu_avisos|fa-bell|dropdown-toggle|<button|template-acciones", header))
   expect_false(grepl('data-widget="(pushmenu|control-sidebar)"', ui))
   expect_match(ui, "loading_initial.webp", fixed = TRUE)
   for (clave in names(.rsh_gifs)) {
@@ -32,7 +34,12 @@ test_that("la demo usa el mismo catálogo y código que el preloader seleccionad
     session$setInputs(texto = 'Revisión de "pedidos"...', tiempo = TRUE)
     expect_equal(tarjeta(), racafePreloaderAnimado("sincronizar", 'Revisión de "pedidos"', TRUE))
     expect_match(output$codigo, 'tiempo = TRUE', fixed = TRUE)
-    expect_equal(parse(text = output$codigo)[[1]][["text"]], 'Revisión de "pedidos"')
+    ejemplo <- parse(text = output$codigo)
+    expect_equal(ejemplo[[1]][[3]][["text"]], 'Revisión de "pedidos"')
+    expect_match(output$codigo, "loader$show()", fixed = TRUE)
+    expect_match(output$codigo, "delay = 4", fixed = TRUE)
+    expect_match(output$codigo, "loader$hide()", fixed = TRUE)
+    expect_match(output$codigo, "shiny::shinyApp(ui, server)", fixed = TRUE)
     session$setInputs(texto = "...", tiempo = FALSE)
     expect_equal(tarjeta(), racafePreloaderAnimado("sincronizar"))
   })

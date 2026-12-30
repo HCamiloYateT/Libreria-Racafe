@@ -12,12 +12,12 @@ Aplicación Shiny de clase `shiny.appobj`. Al ejecutar la función en la consola
 }
 \description{
 Permite elegir una animación, editar su mensaje, activar el contador y probar la tarjeta
-durante cuatro segundos. La vista previa muestra el código R correspondiente a la selección.
+durante cuatro segundos. El ejemplo de Shiny se puede copiar o descargar como `app.R`.
 }
 \details{
 Usa APP_SINGLE de PlantillaBs4Dash con bs4Dash y racafeForms. Los recursos de Compartido
   se leen por HTTPS o desde una copia local configurada con la opción racafeForms.shared_path
-  o la variable RACAFE_SHARED_PATH. La descarga del encabezado guarda el código de la selección.
+  o la variable RACAFE_SHARED_PATH. El ejemplo usa `later::later()` para cerrar la tarjeta.
 }
 \examples{
 if (interactive()) racafeDemoPreloaders()

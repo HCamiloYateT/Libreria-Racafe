@@ -22,30 +22,8 @@
   list(marca = imagen("logo2.png"), logo = imagen("logo.png"), recursos = recursos)
 }
 
-.rsh_single_avisos <- data.frame(
-  id = c("catalogo", "codigo"), label = c("15 animaciones disponibles", "Descargar código R"),
-  detalle = c("Selecciona un estado para ver su animación. El contador es opcional.",
-              "El botón de descarga guarda la llamada de R con el mensaje y el estado seleccionados.")
-)
-
-.rsh_single_menu <- function() {
-  requireNamespace("racafeModulos", quietly = TRUE) &&
-    all(c("MenuHeaderUI", "MenuHeaderServer") %in% getNamespaceExports("racafeModulos"))
-}
-
 .rsh_single_header <- function(titulo, marca) {
   tags <- shiny::tags
-  avisos <- if (.rsh_single_menu()) {
-    racafeModulos::MenuHeaderUI("menu_avisos", icon = shiny::icon("bell"), title = "Avisos")
-  } else {
-    bs4Dash::dropdownMenu(
-      type = "notifications", badgeStatus = "danger", icon = shiny::icon("bell"), headerText = "Avisos",
-      .list = lapply(seq_len(nrow(.rsh_single_avisos)), function(i) {
-        bs4Dash::notificationItem(.rsh_single_avisos$label[i], inputId = .rsh_single_avisos$id[i],
-                                  icon = shiny::icon("circle-info"), status = "info")
-      })
-    )
-  }
   header <- bs4Dash::bs4DashNavbar(
     status = "white", border = FALSE,
     title = tags$div(
@@ -58,28 +36,10 @@
       class = "dropdown template-user",
       shiny::uiOutput("user", inline = TRUE),
       tags$span(class = "template-user-separador", `aria-hidden` = "true", "|"),
-      shiny::uiOutput("groups", inline = TRUE),
-      tags$div(
-        class = "template-acciones",
-        shiny::tagAppendAttributes(
-          racafeForms::racafeButton("BTN_Actualizar", NULL, icon = "sync", variant = "ghost", size = "md",
-                                    title = "Actualizar"),
-          `aria-label` = "Actualizar"
-        ),
-        shiny::tagAppendAttributes(
-          racafeForms::racafeButtonDownload("BTN_Descargar", label = NULL, variant = "ghost", size = "md"),
-          title = "Descargar código R", `aria-label` = "Descargar código R"
-        ),
-        shiny::tagAppendAttributes(
-          racafeForms::racafeButton("BTN_Ayuda", NULL, icon = "circle-question", variant = "ghost", size = "md",
-                                    title = "Ayuda"),
-          `aria-label` = "Ayuda"
-        )
-      )
-    ),
-    rightUi = avisos
+      shiny::uiOutput("groups", inline = TRUE)
+    )
   )
-  # APP_SINGLE conserva la marca, las acciones y los avisos, sin controles laterales.
+  # Retirar los controles laterales que bs4Dash añade por defecto.
   htmltools::tagQuery(header)$find(".nav-link")$filter(function(x, i) {
     !is.null(htmltools::tagGetAttribute(x, "data-widget"))
   })$parent()$remove()$allTags()
@@ -92,8 +52,7 @@
   body <- bs4Dash::bs4DashBody(
     activos$recursos,
     shiny::includeCSS(system.file("demo-preloaders", "demo.css", package = "racafeShiny", mustWork = TRUE)),
-    racafeLoaderUI(startup = FALSE, busy = FALSE, triggers = c(actualizar = "BTN_Actualizar"),
-                   animaciones = list(actualizar = racafePreloaderAnimado("actualizar"))),
+    racafeLoaderUI(startup = FALSE, busy = FALSE),
     tags$main(class = "template-main rsh-demo", tags$h1(titulo), .rsh_demo_preloaders_ui("demo"))
   )
   footer <- bs4Dash::bs4DashFooter(
@@ -109,7 +68,7 @@
 }
 
 .rsh_single_server <- function(input, output, session) {
-  demo <- shiny::moduleServer("demo", .rsh_demo_preloaders_server)
+  shiny::moduleServer("demo", .rsh_demo_preloaders_server)
   # Identidad de presentación, limitada a la sesión.
   output$user <- shiny::renderUI({
     usuario <- trimws(as.character(session$user))
@@ -122,30 +81,4 @@
     if (!length(grupos)) grupos <- "ANALÍTICA"
     lapply(grupos, function(grupo) shiny::tags$span(class = "badge badge-secondary", grupo))
   })
-  shiny::observeEvent(input$BTN_Actualizar, {
-    demo$actualizar()
-    racafeForms::racafeNotify(session, "Vista previa actualizada", type = "success")
-  })
-  output$BTN_Descargar <- shiny::downloadHandler("preloader.R", function(file) {
-    writeLines(enc2utf8(demo$codigo()), file, useBytes = TRUE)
-  })
-  shiny::observeEvent(input$BTN_Ayuda, {
-    racafeForms::racafeNotify(session, "Preloaders de Racafé",
-                              "Elige un estado, edita el texto y pulsa Probar para verlo a pantalla completa.")
-  })
-  if (.rsh_single_menu()) {
-    racafeModulos::MenuHeaderServer(
-      "menu_avisos", items_r = .rsh_single_avisos, key_cols = "id", badgeStatus_r = "danger",
-      headerText = "Avisos", modal_size = "m",
-      modal_titulo_fn = function(sel) .rsh_single_avisos$label[.rsh_single_avisos$id == sel$id],
-      modal_contenido_fn = function(sel) shiny::p(.rsh_single_avisos$detalle[.rsh_single_avisos$id == sel$id])
-    )
-  } else {
-    lapply(seq_len(nrow(.rsh_single_avisos)), function(i) {
-      shiny::observeEvent(input[[.rsh_single_avisos$id[i]]], {
-        shiny::showModal(shiny::modalDialog(.rsh_single_avisos$detalle[i], title = .rsh_single_avisos$label[i],
-                                            easyClose = TRUE, footer = shiny::modalButton("Cerrar")))
-      })
-    })
-  }
 }

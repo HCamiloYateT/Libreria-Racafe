@@ -6,7 +6,7 @@
 .rsh-demo-vista { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
   min-height: 265px; background: #e5e7e9; border-radius: 10px; }
 .rsh-demo-vista .rsh-loader-card { max-width: calc(100% - 32px); }
-.rsh-demo pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.rsh-demo pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 0; }
 @media (max-width: 780px) {
   .rsh-demo .rsh-demo-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

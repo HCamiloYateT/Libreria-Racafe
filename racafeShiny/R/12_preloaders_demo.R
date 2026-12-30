@@ -15,13 +15,19 @@
       ),
       racafeForms::racafePanel("Vista previa", shiny::uiOutput(ns("vista"), class = "rsh-demo-vista"))
     ),
-    racafeForms::racafePanel("Código en R", shiny::verbatimTextOutput(ns("codigo")))
+    racafeForms::racafePanel(
+      "Cómo integrarlo en Shiny",
+      shiny::p("Guarda este ejemplo como app.R y ejecútalo con shiny::runApp(). ",
+               "La espera de cuatro segundos simula una tarea. En tu aplicación, llama a ",
+               shiny::tags$code("loader$hide()"), " al terminar la tarea, incluso si falla."),
+      racafeForms::racafeButtonDownload("descargar", "Descargar app.R", ns = ns),
+      shiny::verbatimTextOutput(ns("codigo"))
+    )
   )
 }
 
 .rsh_demo_preloaders_server <- function(input, output, session) {
-  espera <- shiny::reactiveVal(NULL)
-  revision <- shiny::reactiveVal(0L)
+  activo <- shiny::reactiveVal(FALSE)
 
   # La tarjeta y el ejemplo de código usan la misma selección.
   seleccion <- shiny::reactive({
@@ -39,47 +45,64 @@
     shiny::updateTextInput(session, "texto", value = "", placeholder = .rsh_acciones[[indice]])
   }, ignoreInit = TRUE)
 
-  output$vista <- shiny::renderUI({
-    revision()
-    tarjeta()$html
-  })
+  output$vista <- shiny::renderUI(tarjeta()$html)
   codigo <- shiny::reactive({
     datos <- seleccion()
     texto <- if (is.null(datos$text)) "NULL" else encodeString(datos$text, quote = '"')
-    sprintf('racafeShiny::racafePreloaderAnimado(gif = "%s", text = %s, tiempo = %s)', datos$gif, texto, datos$tiempo)
+    sprintf(r"---(tarjeta <- racafeShiny::racafePreloaderAnimado(
+  gif = "%s", text = %s, tiempo = %s
+)
+
+ui <- shiny::fluidPage(
+  racafeShiny::racafeLoaderUI(startup = FALSE, busy = FALSE),
+  shiny::actionButton("probar", "Probar durante 4 segundos")
+)
+
+server <- function(input, output, session) {
+  loader <- racafeShiny::racafeLoader(session, preloader = tarjeta)
+  activo <- shiny::reactiveVal(FALSE)
+
+  shiny::observeEvent(input$probar, {
+    if (activo()) return(invisible(NULL))
+    activo(TRUE)
+    loader$show()
+    later::later(function() {
+      if (session$isClosed()) return(invisible(NULL))
+      loader$hide()
+      activo(FALSE)
+    }, delay = 4)
+  })
+}
+
+shiny::shinyApp(ui, server))---", datos$gif, texto, datos$tiempo)
   })
 
   output$codigo <- shiny::renderText(codigo())
+  output$descargar <- shiny::downloadHandler("app.R", function(file) {
+    writeLines(enc2utf8(codigo()), file, useBytes = TRUE)
+  })
 
-  # Usar el mismo waiter que en una aplicación, sin bloquear otras sesiones.
+  # Mantener la selección de cada prueba y liberar la sesión durante la espera.
   shiny::observeEvent(input$probar, {
-    if (!is.null(espera())) return(invisible(NULL))
+    if (activo()) return(invisible(NULL))
     loader <- racafeLoader(session, preloader = tarjeta())
+    activo(TRUE)
     loader$show()
-    espera(list(loader = loader, fin = Sys.time() + 4))
+    later::later(function() {
+      if (session$isClosed()) return(invisible(NULL))
+      loader$hide()
+      activo(FALSE)
+    }, delay = 4)
   })
-
-  shiny::observe({
-    activa <- shiny::req(espera())
-    restante <- as.numeric(difftime(activa$fin, Sys.time(), units = "secs"))
-    if (restante > 0) {
-      shiny::invalidateLater(ceiling(1000 * restante), session)
-    } else {
-      activa$loader$hide()
-      espera(NULL)
-    }
-  })
-
-  list(codigo = codigo, actualizar = function() revision(revision() + 1L))
 }
 
 #' Explorar los 15 preloaders animados de Racafé
 #'
 #' Permite elegir una animación, editar su mensaje, activar el contador y probar la tarjeta
-#' durante cuatro segundos. La vista previa muestra el código R correspondiente a la selección.
+#' durante cuatro segundos. El ejemplo de Shiny se puede copiar o descargar como `app.R`.
 #' @details Usa APP_SINGLE de PlantillaBs4Dash con bs4Dash y racafeForms. Los recursos de Compartido
 #'   se leen por HTTPS o desde una copia local configurada con la opción racafeForms.shared_path
-#'   o la variable RACAFE_SHARED_PATH. La descarga del encabezado guarda el código de la selección.
+#'   o la variable RACAFE_SHARED_PATH. El ejemplo usa `later::later()` para cerrar la tarjeta.
 #' @return Aplicación Shiny de clase `shiny.appobj`. Al ejecutar la función en la consola
 #'   se abre la aplicación. También se puede pasar el resultado a `shiny::runApp()`.
 #' @examples

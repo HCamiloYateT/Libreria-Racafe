@@ -1,3 +1,8 @@
+# racafeShiny 1.7.2 — Ejemplo de integración
+
+- Simplifica el encabezado de `racafeDemoPreloaders()` y muestra el ejemplo de cuatro segundos con la selección actual.
+- Permite descargar la aplicación de ejemplo desde el panel de código.
+
 # racafeShiny 1.7.1 — Demo en APP_SINGLE
 
 - `racafeDemoPreloaders()` usa la página única de PlantillaBs4Dash y permite descargar el código R de la selección.
