@@ -253,12 +253,12 @@ pick_opt <- function(cho, fem = TRUE) {
 #' @keywords internal
 .btn_validar_color <- function(color, nombre) {
   if (!is.character(color) || length(color) != 1 || !nzchar(color)) {
-    stop(sprintf("'%s' debe ser una cadena de color no vacía.", nombre), call. = FALSE)
+    stop(sprintf("'%s' debe ser una cadena de color no vac\u00eda.", nombre), call. = FALSE)
   }
   tryCatch(
     grDevices::col2rgb(color),
     error = function(e) {
-      stop(sprintf("'%s' no es un color válido: '%s'.", nombre, color), call. = FALSE)
+      stop(sprintf("'%s' no es un color v\u00e1lido: '%s'.", nombre, color), call. = FALSE)
     }
   )
   invisible(color)
@@ -445,22 +445,15 @@ InputFecha <- function(
   .check_pkg("shinyWidgets", "Shiny inputs")
   tipo <- match.arg(tipo)
 
-  if (!inherits(value, "Date")) {
-    value <- as.Date(value)
+  fecha <- function(x, nombre) {
+    d <- tryCatch(as.Date(x), error = function(e) NULL)
+    if (length(d) != 1L || is.na(d))
+      stop(sprintf("`%s` no es una fecha valida.", nombre), call. = FALSE)
+    d
   }
-  if (is.na(value)) {
-    stop("`value` no es una fecha valida.", call. = FALSE)
-  }
-
-  if (!is.null(min_date) && !inherits(min_date, "Date")) min_date <- as.Date(min_date)
-  if (!is.null(max_date) && !inherits(max_date, "Date")) max_date <- as.Date(max_date)
-
-  if (!is.null(min_date) && is.na(min_date)) {
-    stop("`min_date` no es una fecha valida.", call. = FALSE)
-  }
-  if (!is.null(max_date) && is.na(max_date)) {
-    stop("`max_date` no es una fecha valida.", call. = FALSE)
-  }
+  value <- fecha(value, "value")
+  if (!is.null(min_date)) min_date <- fecha(min_date, "min_date")
+  if (!is.null(max_date)) max_date <- fecha(max_date, "max_date")
 
   if (!is.null(min_date) && value < min_date) value <- min_date
   if (!is.null(max_date) && value > max_date) value <- max_date

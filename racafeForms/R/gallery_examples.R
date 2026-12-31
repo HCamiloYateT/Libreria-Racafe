@@ -1,40 +1,42 @@
 # Referencia de funciones auxiliares ----
 .rf_gallery_details <- function(name) {
   descriptions <- c(
-    racafeValidateInputFile = paste0("Valida extensión, tamaño y cantidad de archivos en el servidor; ",
+    racafeValidateInputFile = paste0("Valida extensi\u00f3n, tama\u00f1o y cantidad de archivos en el servidor; ",
       "devuelve el resultado."),
-    racafeUpdateSelect = "Actualiza las opciones o la selección de un selector existente desde el servidor.",
-    racafeUpdateNumeric = "Actualiza el valor y los límites de un campo numérico existente.",
+    racafeUpdateSelect = "Actualiza las opciones o la selecci\u00f3n de un selector existente desde el servidor.",
+    racafeUpdateNumeric = "Actualiza el valor y los l\u00edmites de un campo num\u00e9rico existente.",
+    racafeUpdateMonth = "Actualiza el mes de un calendario.",
+    racafeSelectSelection = "Conserva la selecci\u00f3n al renovar las opciones.",
     racafeUpdateDate = "Actualiza la fecha de un control existente desde el servidor.",
     racafeUpdateDateRange = "Actualiza el inicio y el final de un rango de fechas existente.",
-    racafeUpdateSwitch = "Actualiza el estado lógico de un switch existente.",
-    racafeUpdateButton = "Actualiza el texto y los estados de carga o éxito de un botón existente.",
+    racafeUpdateSwitch = "Actualiza el estado l\u00f3gico de un switch existente.",
+    racafeUpdateButton = "Actualiza el texto y los estados de carga o \u00e9xito de un bot\u00f3n existente.",
     racafeEnable = "Habilita un control existente; no crea un campo nuevo ni cambia su valor.",
-    racafeDisable = "Deshabilita un control existente; no sustituye la validación del servidor.",
-    racafeToggle = "Habilita o deshabilita un control según una condición del servidor.",
-    racafeUpdateEnabled = "Actualiza la habilitación de un control, incluso si su UI se inserta después.",
+    racafeDisable = "Deshabilita un control existente; no sustituye la validaci\u00f3n del servidor.",
+    racafeToggle = "Habilita o deshabilita un control seg\u00fan una condici\u00f3n del servidor.",
+    racafeUpdateEnabled = "Actualiza la habilitaci\u00f3n de un control, incluso si su UI se inserta despu\u00e9s.",
     racafeResetForm = "Restablece los campos de un formulario existente a sus valores iniciales.",
-    racafeValidateForm = "Evalúa los valores contra el esquema del formulario y devuelve errores y validez.",
+    racafeValidateForm = "Eval\u00faa los valores contra el esquema del formulario y devuelve errores y validez.",
     racafeShowValidation = "Presenta junto a los campos el resultado obtenido con racafeValidateForm().",
-    racafeFormValidation = "Crea un validador por formulario y sesión; validate() comprueba y presenta los errores.",
+    racafeFormValidation = "Crea un validador por formulario y sesi\u00f3n; validate() comprueba y presenta los errores.",
     racafeResetValidation = "Limpia los errores y el estado de intento del validador; no borra los valores.",
-    racafeRuleDocument = "Regla para NIT, CC, CE y pasaporte según el campo que contiene el tipo.",
+    racafeRuleDocument = "Regla para NIT, CC, CE y pasaporte seg\u00fan el campo que contiene el tipo.",
     racafeRuleEmail = "Regla de formato de correo para racafeFormValidation().",
     racafeRulePhone = "Regla de celular colombiano o internacional para racafeFormValidation().",
-    racafeConfirmAction = "Confirma una acción y la ejecuta una sola vez con los datos fijados al preguntar.",
+    racafeConfirmAction = "Confirma una acci\u00f3n y la ejecuta una sola vez con los datos fijados al preguntar.",
     racafeDownloadHandler = "Registra una descarga que valida los campos antes de generar el archivo.",
     racafeCopyText = "Solicita copiar texto desde el servidor; el resultado depende del permiso del navegador.",
     racafeCopyImage = "Solicita copiar una imagen accesible por URL; requiere soporte y permiso del navegador.",
-    racafeRemoveNotify = "Retira una notificación usando el identificador devuelto por racafeNotify().",
-    racafeAlert = "Abre un aviso desde el servidor; no añade un control permanente a la UI.",
-    racafeConfirm = "Solicita confirmación desde el servidor y devuelve la respuesta mediante un input.",
-    racafeNotify = "Muestra una notificación desde el servidor y devuelve su identificador.",
-    racafeFormsDependencies = "Registra los estilos y scripts base. Se carga una vez en la UI de la aplicación.",
-    racafeSharedAssets = "Registra los recursos corporativos locales de Compartido y sus rutas públicas.",
-    racafeFormsGallery = "Abre esta galería en una sesión de R independiente de la aplicación en desarrollo.")
+    racafeRemoveNotify = "Retira una notificaci\u00f3n usando el identificador devuelto por racafeNotify().",
+    racafeAlert = "Abre un aviso desde el servidor; no a\u00f1ade un control permanente a la UI.",
+    racafeConfirm = "Solicita confirmaci\u00f3n desde el servidor y devuelve la respuesta mediante un input.",
+    racafeNotify = "Muestra una notificaci\u00f3n desde el servidor y devuelve su identificador.",
+    racafeFormsDependencies = "Registra los estilos y scripts base. Se carga una vez en la UI de la aplicaci\u00f3n.",
+    racafeSharedAssets = "Registra los recursos corporativos locales de Compartido y sus rutas p\u00fablicas.",
+    racafeFormsGallery = "Abre esta galer\u00eda en una sesi\u00f3n de R independiente de la aplicaci\u00f3n en desarrollo.")
   resource <- name %in% c("racafeFormsDependencies", "racafeSharedAssets", "racafeFormsGallery")
-  list(kind = if (resource) "Recurso auxiliar" else if (name %in% names(descriptions)) "Función de servidor" else
-         if (name == "ListaDesplegableAgregable") "Módulo opcional" else "Componente de interfaz",
+  list(kind = if (resource) "Recurso auxiliar" else if (name %in% names(descriptions)) "Funci\u00f3n de servidor" else
+         if (name == "ListaDesplegableAgregable") "M\u00f3dulo opcional" else "Componente de interfaz",
        description = unname(descriptions[name]), resource = resource)
 }
 
@@ -64,7 +66,7 @@
   update <- function(expr) {
     if (!is.call(expr)) return(expr)
     args <- lapply(as.list(expr), update)
-    if (identical(expr[[1]], substitute(racafeForms::FUN, list(FUN = as.name(name))))) {
+    if (identical(expr[[1]], call("::", as.name("racafeForms"), as.name(name)))) {
       for (key in names(options)) args[[key]] <- options[[key]]
     }
     as.call(args)
@@ -76,21 +78,27 @@
 .rf_gallery_example <- function(name, config) {
   parts <- .rf_gallery_parts(name, config)
   ui <- parts$control
-  server <- "# No requiere lógica adicional de servidor."
+  server <- "# No requiere l\u00f3gica adicional de servidor."
   button <- 'racafeForms::racafeButton("run", "Ejecutar")'
   observe <- function(code, id = "run") paste0('shiny::observeEvent(input$', id, ', {\n  ', code, '\n})')
   details <- .rf_gallery_details(name)
   if (details$resource) {
-    return(list(ui = "# Los recursos de la aplicación ya están cargados.",
+    return(list(ui = "# Los recursos de la aplicaci\u00f3n ya est\u00e1n cargados.",
                 server = paste0("# ", details$description)))
   }
 
   # Cada actualizador muestra únicamente el control al que se aplica ----
   updates <- list(
-    racafeUpdateSelect = c('racafeForms::racafeInputSelect("value", "Categoría", c("Café", "Cacao"))',
-      'racafeForms::racafeUpdateSelect(session, "value", choices = c("Cacao", "Té"))'),
+    racafeUpdateSelect = c('racafeForms::racafeInputSelect("value", "Categor\u00eda", c("Caf\u00e9", "Cacao"))',
+      'racafeForms::racafeUpdateSelect(session, "value", choices = c("Cacao", "T\u00e9"))'),
     racafeUpdateNumeric = c('racafeForms::racafeInputNumeric("number", "Importe", value = 1234.56)',
       'racafeForms::racafeUpdateNumeric(session, "number", value = 2500.75)'),
+    racafeUpdateMonth = c('racafeForms::racafeInputMonth("month", "Periodo")',
+      'racafeForms::racafeUpdateMonth(session, "month", Sys.Date() + 31)'),
+    racafeSelectSelection = c('racafeForms::racafeInputSelect("value", "Grupo", c("A", "B"), multiple = TRUE)',
+      paste('choices <- c("A", "B", "C")',
+        '  selected <- racafeForms::racafeSelectSelection(input, session, "value", choices)',
+        '  racafeForms::racafeUpdateSelect(session, "value", choices = choices, selected = selected)', sep = "\n")),
     racafeUpdateDate = c('racafeForms::racafeInputDate("date", "Fecha")',
       'racafeForms::racafeUpdateDate(session, "date", value = Sys.Date() + 1)'),
     racafeUpdateDateRange = c('racafeForms::racafeInputDateRange("range", "Periodo")',
@@ -192,7 +200,7 @@
         '    racafeForms::racafeInfoItem("Cliente", "Demo")))'),
       racafeConfirmation = paste0('shiny::showModal(racafeForms::racafeConfirmation("confirm",\n',
         '    list(Cliente = "Demo")))'),
-      racafeConfirm = 'racafeForms::racafeConfirm(session, "confirm", "Guardar", "¿Confirmar guardado?")')
+      racafeConfirm = 'racafeForms::racafeConfirm(session, "confirm", "Guardar", "\u00bfConfirmar guardado?")')
     server <- observe(call)
     if (name %in% c("racafeConfirmation", "racafeConfirm")) {
       server <- paste0(server, '\n', observe(paste0(
@@ -218,8 +226,8 @@
   }
   if (name == "ListaDesplegableAgregable") {
     ui <- 'racafeModulos::ListaDesplegableAgregableUI("category")'
-    server <- paste0('category <- racafeModulos::ListaDesplegableAgregable("category", "Categoría",\n',
-      '  c("Café" = "cafe", "Cacao" = "cacao"))\n# category$seleccion() devuelve la selección reactiva.')
+    server <- paste0('category <- racafeModulos::ListaDesplegableAgregable("category", "Categor\u00eda",\n',
+      '  c("Caf\u00e9" = "cafe", "Cacao" = "cacao"))\n# category$seleccion() devuelve la selecci\u00f3n reactiva.')
   }
 
   # Los fragmentos usan IDs de la aplicación; el aislamiento de la galería queda interno ----

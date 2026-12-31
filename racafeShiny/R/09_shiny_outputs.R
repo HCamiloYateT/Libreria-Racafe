@@ -42,11 +42,11 @@ BotonDescarga <- function(
   size  <- match.arg(size, c("xxs", "xs", "sm", "md", "lg", "xl", "xxl"))
 
   if (!is.character(button_id) || length(button_id) != 1 || !nzchar(button_id))
-    stop("'button_id' debe ser una cadena de caracteres no vacía.", call. = FALSE)
+    stop("'button_id' debe ser una cadena de caracteres no vac\u00eda.", call. = FALSE)
   if (!is.character(icono) || length(icono) != 1 || !nzchar(icono))
-    stop("'icono' debe ser una cadena de caracteres no vacía.", call. = FALSE)
+    stop("'icono' debe ser una cadena de caracteres no vac\u00eda.", call. = FALSE)
   if (!is.null(ns) && !is.function(ns))
-    stop("'ns' debe ser NULL o una función de namespace válida.", call. = FALSE)
+    stop("'ns' debe ser NULL o una funci\u00f3n de namespace v\u00e1lida.", call. = FALSE)
   if (!is.null(title) && (!is.character(title) || length(title) != 1))
     stop("'title' debe ser NULL o una cadena de caracteres de longitud uno.", call. = FALSE)
   if (!is.null(label) && (!is.character(label) || length(label) != 1))
@@ -65,6 +65,9 @@ BotonDescarga <- function(
     class    = clase_boton,
     style    = css_vars
   )
+
+  clases <- strsplit(paste(boton$attribs$class, collapse = " "), "[[:space:]]+")[[1]]
+  boton$attribs$class <- paste(setdiff(clases, "btn-default"), collapse = " ")
 
   shiny::div(
     style = "cursor:pointer;",
@@ -240,7 +243,7 @@ cajaValor_server <- function(id, valor_r, formato, meta = NA) {
 .rsh_caja_valor_module <- function(name) {
   if (!requireNamespace("racafeModulos", quietly = TRUE) ||
       utils::packageVersion("racafeModulos") < "0.3.0") {
-    stop("Instale racafeModulos >= 0.3.0 para utilizar el módulo cajaValor.", call. = FALSE)
+    stop("Instale racafeModulos >= 0.3.0 para utilizar el m\u00f3dulo cajaValor.", call. = FALSE)
   }
   getExportedValue("racafeModulos", name)
 }

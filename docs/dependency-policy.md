@@ -30,6 +30,20 @@ renv::snapshot(prompt = FALSE)
 desc::desc_get_deps(file = "<paquete>/DESCRIPTION")
 ```
 
-## Quality gates asociados
-- `R CMD check` debe pasar para todos los subpaquetes.
-- La cobertura no puede bajar respecto al baseline del PR y debe cumplir el umbral mínimo configurado.
+## Cobertura
+
+El control de calidad exige que pasen las pruebas, la ayuda y R CMD check sin
+errores ni advertencias. La admisión a CRAN queda fuera del flujo porque los
+paquetes internos se distribuyen por GitHub.
+
+Se exige un mínimo del 75 % en cada uno de los seis paquetes originales.
+En cada PR se compara además la cobertura por paquete con su base. Una mejora
+en otra librería no compensa una caída. Una medición ausente en el código
+propuesto bloquea la ejecución. El resumen de Actions muestra el margen
+en puntos porcentuales sobre el mínimo exigido.
+
+Para comprobar el mínimo desde la raíz, use el siguiente comando.
+
+```sh
+Rscript scripts/coverage_gate.R 75 racafeCore racafeBD racafeDrive racafeGraph racafeForecast racafeShiny
+```

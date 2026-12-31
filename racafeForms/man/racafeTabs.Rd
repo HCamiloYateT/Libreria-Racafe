@@ -1,7 +1,8 @@
 \name{racafeTabs}
 \alias{racafeTabs}
 \title{Pestañas corporativas para módulos Shiny}
-\usage{racafeTabs(..., id = NULL, selected = NULL, type = c("tabs", "pills"), ns = NULL)}
+\usage{racafeTabs(..., id = NULL, selected = NULL, type = c("tabs", "pills"), ns = NULL,
+  engine = c("shiny", "bs4dash"), styled = TRUE)}
 \arguments{
 \item{engine}{Constructor shiny o bs4dash.}
 \item{styled}{Envolver con la clase visual rf-tabs.}

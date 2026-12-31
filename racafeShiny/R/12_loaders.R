@@ -1,22 +1,22 @@
 # Loaders corporativos ----
 .rsh_loader_scalar <- function(value, name) {
   if (!is.character(value) || length(value) != 1L || is.na(value) || !nzchar(value)) {
-    stop(name, " debe ser un texto no vacío.", call. = FALSE)
+    stop(name, " debe ser un texto no vac\u00edo.", call. = FALSE)
   }
   as.vector(value, mode = "character")
 }
 
 .rsh_loader_messages <- c(
-  inicio = "Cargando aplicación…", actualizar = "Actualizando información…",
-  consultar = "Consultando información…",
-  calculando = "Procesando cálculos…", guardar = "Guardando información…", enviar = "Enviando información…",
-  generar = "Generando documento…", descargar = "Preparando descarga…", validar = "Validando información…",
-  importar = "Importando información…", eliminar = "Eliminando registro…",
-  sincronizar = "Sincronizando información…"
+  inicio = "Cargando aplicaci\u00f3n\u2026", actualizar = "Actualizando informaci\u00f3n\u2026",
+  consultar = "Consultando informaci\u00f3n\u2026",
+  calculando = "Procesando c\u00e1lculos\u2026", guardar = "Guardando informaci\u00f3n\u2026", enviar = "Enviando informaci\u00f3n\u2026",
+  generar = "Generando documento\u2026", descargar = "Preparando descarga\u2026", validar = "Validando informaci\u00f3n\u2026",
+  importar = "Importando informaci\u00f3n\u2026", eliminar = "Eliminando registro\u2026",
+  sincronizar = "Sincronizando informaci\u00f3n\u2026"
 )
 .rsh_loader_types <- function() names(.rsh_loader_messages)
 .rsh_loader_flag <- function(value, name) {
-  if (!is.logical(value) || length(value) != 1L || is.na(value)) stop(name, " debe ser lógico.", call. = FALSE)
+  if (!is.logical(value) || length(value) != 1L || is.na(value)) stop(name, " debe ser l\u00f3gico.", call. = FALSE)
 }
 .rsh_loader_logo <- "racafe-shiny-loaders-1.2.1/logo2.png"
 
@@ -53,7 +53,7 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
   logo <- .rsh_loader_scalar(logo, "logo")
   card <- shiny::tags$div(class = paste("rsh-loader-card", paste0("rsh-loader--", type)),
     role = "status", `aria-live` = "polite", `aria-atomic` = "true",
-    if (show_logo) shiny::tags$img(class = "rsh-loader-logo", src = logo, alt = "Racafé",
+    if (show_logo) shiny::tags$img(class = "rsh-loader-logo", src = logo, alt = "Racaf\u00e9",
       `data-rsh-fallback` = .rsh_loader_logo),
     shiny::tags$p(class = "rsh-loader-text", htmltools::HTML(text)),
     shiny::tags$span(class = "rsh-loader-spinner", `aria-hidden` = "true"))
@@ -79,10 +79,10 @@ racafePreloader <- function(type = "inicio", text = NULL, logo = NULL, show_logo
 )
 
 .rsh_acciones <- c(
-  "Inicializando aplicación", "Cargando", "Cargando módulo", "Consultando información", "Actualizando información",
-  "Procesando información", "Realizando cálculos", "Validando información", "Guardando información", "Cargando archivo",
-  "Descargando archivo", "Generando documento", "Enviando correo electrónico", "Ejecutando inteligencia artificial",
-  "Sincronizando información"
+  "Inicializando aplicaci\u00f3n", "Cargando", "Cargando m\u00f3dulo", "Consultando informaci\u00f3n", "Actualizando informaci\u00f3n",
+  "Procesando informaci\u00f3n", "Realizando c\u00e1lculos", "Validando informaci\u00f3n", "Guardando informaci\u00f3n", "Cargando archivo",
+  "Descargando archivo", "Generando documento", "Enviando correo electr\u00f3nico", "Ejecutando inteligencia artificial",
+  "Sincronizando informaci\u00f3n"
 )
 
 #' Tarjeta animada para Shiny, bs4Dash y waiter
@@ -110,7 +110,7 @@ racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE) 
   if (is.na(indice)) {
     if (grepl("[[:cntrl:]]|^[[:space:]]", gif) || !grepl("[.](gif|webp)([?#].*)?$", gif, ignore.case = TRUE) ||
         (grepl("^([a-zA-Z][a-zA-Z0-9+.-]*:|//)", gif) && !startsWith(gif, "https://"))) {
-      stop("gif debe ser una clave, un número del 1 al 15 o una ruta GIF o WebP válida.", call. = FALSE)
+      stop("gif debe ser una clave, un n\u00famero del 1 al 15 o una ruta GIF o WebP v\u00e1lida.", call. = FALSE)
     }
     src <- gif
     if (is.null(text)) text <- "Cargando"
@@ -118,7 +118,7 @@ racafePreloaderAnimado <- function(gif = "inicio", text = NULL, tiempo = FALSE) 
     src <- paste0(carpeta, .rsh_gifs[[indice]], ".webp")
     if (is.null(text)) text <- .rsh_acciones[[indice]]
   }
-  text <- sub("([.]{3}|…)+$", "", trimws(.rsh_loader_scalar(text, "text")))
+  text <- sub("([.]{3}|\u2026)+$", "", trimws(.rsh_loader_scalar(text, "text")))
   text <- .rsh_loader_scalar(trimws(text), "text")
   fijo <- paste0(carpeta, "sello.png")
   tags <- shiny::tags
@@ -166,7 +166,7 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
   .rsh_loader_flag(startup, "startup")
   .rsh_loader_flag(busy, "busy")
   .rsh_loader_flag(show_logo, "show_logo")
-  if (!is.null(ns) && !is.function(ns)) stop("ns debe ser una función.", call. = FALSE)
+  if (!is.null(ns) && !is.function(ns)) stop("ns debe ser una funci\u00f3n.", call. = FALSE)
   if (!is.null(triggers) && (!is.character(triggers) || anyNA(triggers) || any(!nzchar(triggers)))) {
     stop("triggers debe contener IDs de botones.", call. = FALSE)
   }
@@ -182,16 +182,16 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
     claves <- names(animaciones)
     if (!is.list(animaciones) || is.null(claves) || anyNA(claves) || anyDuplicated(claves) ||
         any(!grepl("^[a-zA-Z][a-zA-Z0-9_-]*$", claves))) {
-      stop("animaciones debe ser una lista con claves válidas y únicas.", call. = FALSE)
+      stop("animaciones debe ser una lista con claves v\u00e1lidas y \u00fanicas.", call. = FALSE)
     }
     lapply(animaciones, .rsh_validar_preset)
   }
   operaciones <- union(.rsh_loader_types(), names(animaciones))
   types <- names(triggers)
   if (is.null(types)) types <- rep("calculando", length(triggers))
-  if (anyNA(types)) stop("Variante de trigger no válida.", call. = FALSE)
+  if (anyNA(types)) stop("Variante de trigger no v\u00e1lida.", call. = FALSE)
   types[!nzchar(types)] <- "calculando"
-  if (any(!types %in% operaciones)) stop("Variante de trigger no válida.")
+  if (any(!types %in% operaciones)) stop("Variante de trigger no v\u00e1lida.")
   if (!is.null(ns)) triggers <- vapply(triggers, function(id) {
     if (startsWith(id, ns(""))) id else ns(id)
   }, character(1))
@@ -226,13 +226,13 @@ racafeLoaderUI <- function(startup = TRUE, busy = TRUE, triggers = NULL, ns = NU
 #' @export
 racafeLoader <- function(session = shiny::getDefaultReactiveDomain(), type = "inicio", text = NULL,
                          logo = NULL, id = NULL, ns = NULL, show_logo = TRUE, preloader = NULL) {
-  if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
+  if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.", call. = FALSE)
   preset <- if (is.null(preloader)) racafePreloader(type, text, logo, show_logo) else preloader
   .rsh_validar_preset(preset)
   if (!is.null(id)) {
     id <- .rsh_loader_scalar(id, "id")
     if (is.null(ns)) ns <- session$ns
-    if (!is.function(ns)) stop("ns debe ser una función.", call. = FALSE)
+    if (!is.function(ns)) stop("ns debe ser una funci\u00f3n.", call. = FALSE)
     if (!startsWith(id, ns(""))) id <- ns(id)
   }
   loader <- waiter::Waiter$new(id = id, html = preset$html, color = preset$color,

@@ -85,8 +85,8 @@ ActualizarPaquetes <- function(instalar = TRUE) {
   if (!is.logical(instalar) || length(instalar) != 1L || is.na(instalar)) {
     stop("[ActualizarPaquetes] `instalar` debe ser TRUE o FALSE.", call. = FALSE)
   }
-  .check_pkg("jsonlite", "Actualización de paquetes")
-  .check_pkg("remotes", "Actualización de paquetes")
+  .check_pkg("jsonlite", "Actualizaci\u00f3n de paquetes")
+  .check_pkg("remotes", "Actualizaci\u00f3n de paquetes")
 
   # El commit se fija al inicio para que cada repositorio se instale en una sola versión
   commits <- sapply(unique(.REPOS), function(repo) .gh_consultar(repo, "commits/main")$sha)
@@ -96,14 +96,14 @@ ActualizarPaquetes <- function(instalar = TRUE) {
     .pq_cambio(paquete, commits[[.REPOS[[paquete]]]], archivos[[.REPOS[[paquete]]]])
   }, logical(1))
   resultado <- data.frame(Paquete = paquetes, Antes = vapply(paquetes, .pq_version, ""),
-                          Ahora = "", Estado = ifelse(cambios, "Pendiente", "Al día"),
+                          Ahora = "", Estado = ifelse(cambios, "Pendiente", "Al d\u00eda"),
                           row.names = NULL)
 
   # racafeCore puede reinstalarse a sí mismo: desde aquí solo se usan funciones ya cargadas
   errores <- character()
   for (paquete in paquetes[cambios & instalar]) {
     repo <- .REPOS[[paquete]]
-    detalle <- "no quedó instalado"
+    detalle <- "no qued\u00f3 instalado"
     tryCatch(withCallingHandlers(
       remotes::install_github(repo, subdir = .pq_carpeta(paquete), ref = commits[[repo]],
                               dependencies = NA, upgrade = "never", force = TRUE, quiet = TRUE),

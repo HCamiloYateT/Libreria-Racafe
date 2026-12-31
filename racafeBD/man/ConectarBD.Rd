@@ -8,10 +8,6 @@ ConectarBD(bd = Sys.getenv("DB_NAME"))
 }
 \arguments{
 \item{bd}{Nombre de la base de datos. Por defecto \code{Sys.getenv("DB_NAME")}.}
-
-\item{server}{IP o hostname del servidor. Por defecto \code{Sys.getenv("DB_SERVER")}.}
-
-\item{port}{Puerto TCP. Por defecto \code{1433}.}
 }
 \value{
 Objeto de conexion \code{DBIConnection}.

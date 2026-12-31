@@ -355,7 +355,7 @@ PronMetricas <- function(resultado_pronostico, columna = NULL) {
   purrr::map_dfr(cols, function(col) {
     resultado_pronostico$resultados[[col]] |>
       dplyr::filter(!.data$error) |>
-      dplyr::select(.data$modelo, .data$rmse, .data$mae, .data$mape) |>
+      dplyr::select("modelo", "rmse", "mae", "mape") |>
       dplyr::distinct() |>
       dplyr::mutate(columna = col)
   })
@@ -417,8 +417,7 @@ PronSerie <- function(seleccion, columna = NULL) {
   purrr::map_dfr(cols, function(col) {
     seleccion$resultados[[col]] |>
       dplyr::select(
-        .data$modelo, .data$fecha, .data$pronostico,
-        .data$lower, .data$upper
+        "modelo", "fecha", "pronostico", "lower", "upper"
       ) |>
       dplyr::mutate(columna = col)
   })
@@ -449,7 +448,7 @@ PronMensual <- function(seleccion, columna = NULL, incluir_pronosticos = TRUE) {
     )
 
   if (!incluir_pronosticos) {
-    serie <- dplyr::select(serie, -.data$pronostico)
+    serie <- dplyr::select(serie, -"pronostico")
   }
 
   serie

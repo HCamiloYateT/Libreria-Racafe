@@ -12,7 +12,7 @@
 ConjuntosFrecuentes <- function(membresia, cestas, soporte = 0.03, minimo = 3L, longitud = 3L, limite = 50000L) {
   n <- length(cestas)
   if (!is.finite(soporte) || soporte < 0 || soporte > 1 || !is.finite(minimo) || minimo < 1 ||
-      !longitud %in% 2:5) stop("Revise soporte, mínimo de cestas y longitud (2 a 5).")
+      !longitud %in% 2:5) stop("Revise soporte, m\u00ednimo de cestas y longitud (2 a 5).")
   if (!n) return(list(conjuntos = list(), n = 0L, minimo = minimo, candidatos = 0L))
   umbral <- max(ceiling(minimo), ceiling(soporte * n - 1e-10))
   vertical <- split(membresia$Cesta, membresia$Item)
@@ -33,7 +33,7 @@ ConjuntosFrecuentes <- function(membresia, cestas, soporte = 0.03, minimo = 3L, 
       if (length(indices) < 2L) next
       posibles <- length(indices) * (length(indices) - 1) / 2
       if (candidatos_totales + posibles > limite) {
-        stop(paste("Se alcanzó el límite de candidatos. Aumente el soporte o reduzca la longitud;",
+        stop(paste("Se alcanz\u00f3 el l\u00edmite de candidatos. Aumente el soporte o reduzca la longitud;",
           "no se muestran reglas parciales."))
       }
       pares <- utils::combn(indices, 2L)

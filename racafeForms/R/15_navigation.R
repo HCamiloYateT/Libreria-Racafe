@@ -3,7 +3,7 @@
 #' @inheritParams racafeInputDate
 #' @return Control Date con vista mensual. value, min y max se normalizan al primer día del mes.
 #' @export
-racafeInputMonth <- function(id, label = "Año y mes", value = Sys.Date(), min = NULL, max = NULL,
+racafeInputMonth <- function(id, label = "A\u00f1o y mes", value = Sys.Date(), min = NULL, max = NULL,
                               ns = NULL, width = "100%", disabled = FALSE, required = FALSE,
                               help = NULL, error = NULL) {
   mes <- function(x) if (is.null(x)) NULL else as.Date(format(as.Date(x), "%Y-%m-01"))

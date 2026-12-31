@@ -20,18 +20,18 @@ racafeFormsGallery <- function() {
   categories <- list(
     Formularios = c("racafeForm", "racafeFormGroup", "racafeFormRow", "racafeFormFooter"),
     Inputs = c("racafeInputText", "racafeInputTextArea", "racafeInputNumeric", "racafeInputSelect",
-               "racafeInputDate", "racafeInputDateRange", "racafeInputDateTime", "racafeInputReadOnly",
+               "racafeInputDate", "racafeInputMonth", "racafeInputDateRange", "racafeInputDateTime", "racafeInputReadOnly",
                "racafeInputFile", "racafeValidateInputFile", "racafeChecklist"),
     "Selecci\u00f3n" = c("racafeInputSwitch", "racafeInputRadio", "racafeInputCheckbox"),
     Botones = c("racafeButton", "racafeButtonSave", "racafeButtonCancel", "racafeButtonDelete", "racafeButtonDownload"),
-    Contenedores = c("racafePanel", "racafeCard", "racafeMetric", "racafeMetricGrid", "racafeStack"),
+    Contenedores = c("racafeDisclosure", "racafeTabs", "racafePanel", "racafeCard", "racafeMetric", "racafeMetricGrid", "racafeStack"),
     "Informaci\u00f3n" = c("racafeInfoItem", "racafeInfoGrid", "racafeFormMessage", "racafeStatusBadge",
       "racafeSummaryTable", "racafeTable",
       "racafeMoneyTotal", "racafeNoticeList", "racafeDataBadge", "racafeDetailSection", "racafeDateLabel",
       "racafeHint", "racafeMethodology"),
     Modales = c("racafeModal", "racafeModalFooter", "racafeConfirmation", "racafeModalDetail"),
     Notificaciones = c("racafeAlert", "racafeConfirm", "racafeConfirmAction", "racafeNotify", "racafeRemoveNotify"),
-    Acciones = c("racafeActionBar", "racafeUpdateSelect", "racafeUpdateNumeric", "racafeUpdateDate",
+    Acciones = c("racafeUpdateMonth", "racafeSelectSelection", "racafeActionBar", "racafeUpdateSelect", "racafeUpdateNumeric", "racafeUpdateDate",
       "racafeUpdateDateRange", "racafeUpdateSwitch", "racafeUpdateButton", "racafeEnable", "racafeDisable",
       "racafeToggle", "racafeUpdateEnabled", "racafeResetForm", "racafeValidateForm", "racafeShowValidation",
       "racafeFormValidation", "racafeResetValidation", "racafeRuleDocument", "racafeRuleEmail", "racafeRulePhone",
@@ -75,6 +75,9 @@ racafeFormsGallery <- function() {
       ', gender = ', q(config$gender), ', size = ', q(config$list_size), ', unique_choices = ',
       flag("unique_choices"), ', uppercase = ', flag("uppercase"), ', required = ', flag("required"),
       ', disabled = ', flag("disabled"), ', ns = ns)'),
+    racafeInputMonth = 'racafeForms::racafeInputMonth("value", "Periodo", ns = ns)',
+    racafeTabs = 'racafeForms::racafeTabs(shiny::tabPanel("Datos", "Cliente"), shiny::tabPanel("Resumen", "Total"))',
+    racafeDisclosure = 'racafeForms::racafeDisclosure("Detalle", "Datos del cliente")',
     racafeInputDate = 'racafeForms::racafeInputDate("value", "Fecha", ns = ns)',
     racafeInputDateRange = 'racafeForms::racafeInputDateRange("value", "Periodo", ns = ns)',
     racafeInputDateTime = 'racafeForms::racafeInputDateTime("value", "Fecha y hora", tz = "America/Bogota", ns = ns)',
@@ -149,7 +152,7 @@ racafeFormsGallery <- function() {
   }
   if (name == "racafeForm") control <- field
   if (name == "racafeFormGroup") control <- paste0(
-    'racafeForms::racafeFormGroup(title = "Información comercial", variant = ', q(config$variant), ',\n  ', field, ')')
+    'racafeForms::racafeFormGroup(title = "Informaci\u00f3n comercial", variant = ', q(config$variant), ',\n  ', field, ')')
   if (name == "racafeFormFooter") control <- paste0('racafeForms::racafeFormFooter(\n',
     '  racafeForms::racafeButtonSave("save", ns = ns), racafeForms::racafeButtonCancel("cancel", ns = ns))')
   forms <- c("Formulario completo",
@@ -266,7 +269,17 @@ racafeFormsGallery <- function() {
       '  } else notification(racafeForms::racafeNotify(session, "Aviso", "Datos simulados", duration = NULL))',
       '})', sep = "\n")
   }
-  updates <- c(racafeUpdateSelect = 'racafeForms::racafeUpdateSelect(session, "value", choices = c("Nuevo", "Otro"))',
+  if (name %in% c("racafeUpdateMonth", "racafeSelectSelection")) {
+    action_controls <- paste0('shiny::tagList(',
+      if (name == "racafeUpdateMonth") 'racafeForms::racafeInputMonth("month", "Periodo", ns = ns)'
+      else 'racafeForms::racafeInputSelect("value", "Grupo", c("A", "B"), multiple = TRUE, ns = ns)',
+      ', racafeForms::racafeButton("run", "Actualizar", ns = ns))')
+  }
+  updates <- c(racafeUpdateMonth = 'racafeForms::racafeUpdateMonth(session, "month", Sys.Date() + 31)',
+    racafeSelectSelection = paste('choices <- c("A", "B", "C")',
+      '  selected <- racafeForms::racafeSelectSelection(input, session, "value", choices)',
+      '  racafeForms::racafeUpdateSelect(session, "value", choices = choices, selected = selected)', sep = "\n"),
+    racafeUpdateSelect = 'racafeForms::racafeUpdateSelect(session, "value", choices = c("Nuevo", "Otro"))',
     racafeUpdateNumeric = 'racafeForms::racafeUpdateNumeric(session, "number", value = 2500.75)',
     racafeUpdateDate = 'racafeForms::racafeUpdateDate(session, "date", value = Sys.Date() + 1)',
     racafeUpdateDateRange = paste0('racafeForms::racafeUpdateDateRange(session, "range", ',
@@ -386,7 +399,7 @@ racafeFormsGallery <- function() {
   categories <- unique(catalog$category)
   ui <- bs4Dash::dashboardPage(
     header = bs4Dash::dashboardHeader(status = "white", border = FALSE,
-      title = bs4Dash::dashboardBrand(title = "Racafé", href = "#",
+      title = bs4Dash::dashboardBrand(title = "Racaf\u00e9", href = "#",
         image = paste0(attr(assets, "image_url"), "/logo.png"))),
     sidebar = bs4Dash::dashboardSidebar(
       bs4Dash::sidebarMenu(id = "category", .list = lapply(seq_along(categories), function(i) {
@@ -396,13 +409,13 @@ racafeFormsGallery <- function() {
       shiny::tags$link(rel = "stylesheet", href = "gallery.css"),
       shiny::tags$main(class = "rf-gallery",
         shiny::tags$header(class = "rf-gallery-heading",
-          shiny::tags$span(class = "rf-gallery-eyebrow", "RACAFÉ · BIBLIOTECA DE COMPONENTES"),
-          shiny::h1("Galería de formularios"),
+          shiny::tags$span(class = "rf-gallery-eyebrow", "RACAF\u00c9 \u00b7 BIBLIOTECA DE COMPONENTES"),
+          shiny::h1("Galer\u00eda de formularios"),
           shiny::p("Explore las funciones, ajuste sus variantes y copie solo lo que necesita.")),
         shiny::tags$div(class = "rf-gallery-columns",
           shiny::tags$section(class = "rf-gallery-workbench", `aria-label` = "Interfaz y variaciones",
             shiny::tags$div(class = "rf-gallery-selection",
-              shiny::selectInput("component", "Función", choices = catalog$name[catalog$category == categories[[1]]]),
+              shiny::selectInput("component", "Funci\u00f3n", choices = catalog$name[catalog$category == categories[[1]]]),
               shiny::uiOutput("description")),
             shiny::tags$section(class = "rf-gallery-preview", shiny::h2("Vista previa"), shiny::uiOutput("preview")),
             shiny::conditionalPanel(
@@ -420,26 +433,26 @@ racafeFormsGallery <- function() {
                 shiny::checkboxInput("disabled", "Deshabilitado")),
               shiny::conditionalPanel("/^racafeButton/.test(input.component)",
                 shiny::checkboxInput("loading", "Procesando"),
-                shiny::selectInput("button_variant", "Estilo del botón",
+                shiny::selectInput("button_variant", "Estilo del bot\u00f3n",
                   c("Predeterminado" = "default", "primary", "secondary", "success", "warning", "danger", "ghost")),
-                shiny::selectInput("button_size", "Tamaño del botón", c("xxs", "xs", "sm", "md", "lg"),
+                shiny::selectInput("button_size", "Tama\u00f1o del bot\u00f3n", c("xxs", "xs", "sm", "md", "lg"),
                   selected = "sm")),
               shiny::conditionalPanel("['racafePanel', 'racafeCard', 'racafeMetric'].includes(input.component)",
                 shiny::selectInput("surface", "Estilo del componente", c("default", "muted", "highlighted"))),
               shiny::conditionalPanel("input.component === 'racafeStatusBadge'",
                 shiny::selectInput("badge_variant", "Estado", c("success", "warning", "danger", "info", "neutral")),
-                shiny::selectInput("badge_size", "Tamaño", c("sm", "xs", "md"))),
+                shiny::selectInput("badge_size", "Tama\u00f1o", c("sm", "xs", "md"))),
               shiny::conditionalPanel("input.component === 'racafeInputDate'",
                 shiny::selectInput("date_view", "Vista del calendario", c("day", "month", "year"))),
               shiny::conditionalPanel("input.component === 'racafeInputTextArea'",
                 shiny::numericInput("rows", "Filas de texto", 4, min = 1, max = 12)),
               shiny::conditionalPanel("input.component === 'racafeInputRadio'",
-                shiny::checkboxInput("inline", "Opciones en línea", TRUE)),
+                shiny::checkboxInput("inline", "Opciones en l\u00ednea", TRUE)),
               shiny::conditionalPanel("['racafeInputSwitch', 'racafeInputCheckbox'].includes(input.component)",
                 shiny::checkboxInput("checked", "Activo inicialmente")),
               shiny::conditionalPanel("input.component === 'racafeFormRow'",
                 shiny::selectInput("row_columns", "Columnas", as.character(1:4), selected = "2"),
-                shiny::selectInput("row_responsive", "Distribución", c("auto", "stack", "fixed", "legacy"))),
+                shiny::selectInput("row_responsive", "Distribuci\u00f3n", c("auto", "stack", "fixed", "legacy"))),
               shiny::conditionalPanel("input.component === 'racafeInputNumeric'",
                 shiny::selectInput("format", "Formato", c("integer", "number", "currency", "percent"),
                   selected = "number"),
@@ -461,15 +474,15 @@ racafeFormsGallery <- function() {
                                    c("info", "success", "warning", "error", "muted", "loading", "empty")),
                 shiny::checkboxInput("icon", "Mostrar icono")),
               racafeButton("apply", "Aplicar variaciones"))),
-          shiny::tags$section(class = "rf-gallery-code", `aria-label` = "Código UI y server",
+          shiny::tags$section(class = "rf-gallery-code", `aria-label` = "C\u00f3digo UI y server",
             shiny::tags$div(class = "rf-gallery-code-heading", shiny::h2("UI y server"),
-              racafeCopyButton("copy", "Copiar código", target = "code")),
+              racafeCopyButton("copy", "Copiar c\u00f3digo", target = "code")),
             shiny::p(class = "rf-gallery-code-note",
-              "Pegue cada parte en la UI o el server de su app. Los estilos y recursos ya están cargados.",
-              " En módulos, aplique ns a los IDs de la UI y conserve los IDs locales en el server."),
+              "Pegue cada parte en la UI o el server de su app. Los estilos y recursos ya est\u00e1n cargados.",
+              " En m\u00f3dulos, aplique ns a los IDs de la UI y conserve los IDs locales en el server."),
             shiny::uiOutput("help"), shiny::verbatimTextOutput("code"),
             shiny::textOutput("copy_status"))))),
-    footer = bs4Dash::dashboardFooter(left = "Racafé · Analítica", right = "racafeForms"),
+    footer = bs4Dash::dashboardFooter(left = "Racaf\u00e9 \u00b7 Anal\u00edtica", right = "racafeForms"),
     controlbar = bs4Dash::dashboardControlbar(.rf_gallery_bar_ui("controlbar_demo"),
       id = "gallery_controlbar", width = 440, pinned = FALSE))
   ui <- shiny::tagList(htmltools::suppressDependencies("googlefonts", "ionicons"), ui)
@@ -530,12 +543,12 @@ racafeFormsGallery <- function() {
       category <- catalog$category[match(name, catalog$name)]
       details <- .rf_gallery_details(name)
       description <- if (!is.na(details$description)) details$description else
-        help$titles[[name]] %||% "Formulario comercial con validación y confirmación en memoria."
+        help$titles[[name]] %||% "Formulario comercial con validaci\u00f3n y confirmaci\u00f3n en memoria."
       shiny::tagList(
         shiny::tags$span(class = "rf-gallery-kind", details$kind),
-        shiny::h2(name), shiny::p(paste(category, "·", description)),
+        shiny::h2(name), shiny::p(paste(category, "\u00b7", description)),
         if (details$resource) shiny::p(class = "rf-gallery-helper-note",
-          "Es una función auxiliar: no necesita una vista previa interactiva ni volver a cargar recursos."))
+          "Es una funci\u00f3n auxiliar: no necesita una vista previa interactiva ni volver a cargar recursos."))
     })
     output$code <- shiny::renderText(.rf_gallery_code(active(), config()))
     output$help <- shiny::renderUI({

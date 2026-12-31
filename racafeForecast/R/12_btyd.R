@@ -16,13 +16,13 @@
 #' @export
 AjustarBGNBD <- function(x) {
   if (nrow(x) < 20L || sum(x$Frecuencia > 0) < 5L) {
-    stop("BG/NBD requiere al menos 20 clientes/línea y cinco con recompra para ajustar la población.")
+    stop("BG/NBD requiere al menos 20 clientes/l\u00ednea y cinco con recompra para ajustar la poblaci\u00f3n.")
   }
   inicios <- list(c(1, 10, 1, 3), c(0.5, 30, 2, 5), c(2, 50, 0.5, 2))
   ajustes <- lapply(inicios, function(p) tryCatch(stats::optim(log(p), .btyd_ll, x = x,
     method = "L-BFGS-B", lower = rep(log(1e-4), 4), upper = rep(log(1e5), 4)), error = function(e) NULL))
   ajustes <- Filter(function(a) !is.null(a) && a$convergence == 0L && is.finite(a$value), ajustes)
-  if (!length(ajustes)) stop("BG/NBD no convergió. Amplíe el historial o revise los datos de compras.")
+  if (!length(ajustes)) stop("BG/NBD no convergi\u00f3. Ampl\u00ede el historial o revise los datos de compras.")
   mejor <- ajustes[[which.min(vapply(ajustes, function(a) a$value, numeric(1)))]]
   list(parametros = stats::setNames(exp(mejor$par), c("r", "alpha", "a", "b")),
     LogVerosimilitud = -mejor$value, Clientes = nrow(x), Convergencia = mejor$convergence,

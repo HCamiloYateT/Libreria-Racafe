@@ -13,10 +13,10 @@
       stop("steps$", name, " debe ser un vector de texto.", call. = FALSE)
     }
     if (name %in% required && any(is.na(steps[[name]]) | !nzchar(trimws(steps[[name]])))) {
-      stop("steps$", name, " no admite valores vacíos.", call. = FALSE)
+      stop("steps$", name, " no admite valores vac\u00edos.", call. = FALSE)
     }
   }
-  if (anyDuplicated(steps$id)) stop("steps$id debe contener identificadores únicos.", call. = FALSE)
+  if (anyDuplicated(steps$id)) stop("steps$id debe contener identificadores \u00fanicos.", call. = FALSE)
   if (!"status" %in% names(steps)) steps$status <- rep("pending", nrow(steps))
   steps$status[is.na(steps$status)] <- "pending"
   if (any(!steps$status %in% statuses) || sum(steps$status == "current") > 1L) {
@@ -33,7 +33,7 @@
         rgb <- tryCatch(grDevices::col2rgb(color), error = function(e) NULL)
         if (!is.null(rgb)) return(grDevices::rgb(rgb[1L], rgb[2L], rgb[3L], maxColorValue = 255))
       }
-      stop("steps$color contiene un color inválido: ", color, ".", call. = FALSE)
+      stop("steps$color contiene un color inv\u00e1lido: ", color, ".", call. = FALSE)
     }, character(1))
   }
   columns <- intersect(c(required, optional), names(steps))
@@ -50,15 +50,15 @@
   }
   conexiones <- connections[intersect(campos, names(connections))]
   if (anyNA(conexiones[c("from", "to")]) || anyDuplicated(conexiones[c("from", "to")])) {
-    stop("Cada conexión requiere un par de etapas único.", call. = FALSE)
+    stop("Cada conexi\u00f3n requiere un par de etapas \u00fanico.", call. = FALSE)
   }
   if (any(!vapply(conexiones, is.character, logical(1))) ||
       any(!is.na(conexiones$style) & !conexiones$style %in% c("solid", "dashed"))) {
-    stop("Las propiedades de conexión deben ser texto y style admite solid o dashed.", call. = FALSE)
+    stop("Las propiedades de conexi\u00f3n deben ser texto y style admite solid o dashed.", call. = FALSE)
   }
   if ("color" %in% names(conexiones)) {
     colores <- .rsh_stepper_steps(data.frame(id = as.character(seq_len(nrow(conexiones))),
-                                           title = rep("Conexión", nrow(conexiones)), color = conexiones$color))
+                                           title = rep("Conexi\u00f3n", nrow(conexiones)), color = conexiones$color))
     conexiones$color <- vapply(colores, function(x) if (is.null(x$color)) NA_character_ else x$color, character(1))
   }
   lapply(seq_len(nrow(conexiones)), function(i) Filter(function(x) !is.na(x), as.list(conexiones[i, ])))
@@ -102,7 +102,7 @@ racafeStepper <- function(inputId, steps, selected = NULL, selectable = TRUE, sh
 
 updateRacafeStepper <- function(session = shiny::getDefaultReactiveDomain(), inputId, steps = NULL, selected = NULL,
                                  selectable = NULL, showProgress = NULL, showPercent = NULL, connections = NULL) {
-  if (is.null(session)) stop("Se requiere una sesión Shiny activa.", call. = FALSE)
+  if (is.null(session)) stop("Se requiere una sesi\u00f3n Shiny activa.", call. = FALSE)
   inputId <- .rsh_ui_text(inputId, "inputId")
   options <- .rsh_stepper_options(steps, selected, !missing(selected), selectable, showProgress, showPercent)
   if (!missing(connections)) options["connections"] <- list(if (!is.null(connections)) .rsh_stepper_connections(connections))

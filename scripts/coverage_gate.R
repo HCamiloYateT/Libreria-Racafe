@@ -1,71 +1,49 @@
 #!/usr/bin/env Rscript
-
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 2) {
-  stop("Uso: Rscript scripts/coverage_gate.R <min_cov> <pkg1> [pkg2 ...]", call. = FALSE)
-}
-
-min_cov <- as.numeric(args[[1]])
-if (is.na(min_cov) || min_cov <= 0 || min_cov > 100) {
-  stop("`min_cov` debe estar en (0, 100].", call. = FALSE)
-}
-
+if (length(args) < 2L) stop("Uso: coverage_gate.R <minimo> <paquetes...>")
+target <- as.numeric(args[1])
 pkgs <- args[-1]
+stopifnot(is.finite(target), target > 0, target <= 100, !anyDuplicated(pkgs))
 
-if (!requireNamespace("covr", quietly = TRUE)) {
-  stop("Se requiere el paquete 'covr'.", call. = FALSE)
+measure <- function(root, packages) {
+  scores <- vapply(packages, function(pkg) {
+    tryCatch({
+      cov <- covr::package_coverage(path = file.path(root, pkg), quiet = FALSE)
+      as.numeric(covr::percent_coverage(cov))
+    }, error = function(e) {
+      message(pkg, ": ", conditionMessage(e))
+      NA_real_
+    })
+  }, numeric(1))
+  print(round(scores, 2))
+  invalid <- !is.finite(scores) | scores < 0 | scores > 100
+  if (any(invalid)) stop("Cobertura inválida en ", root, ": ", paste(packages[invalid], collapse = ", "))
+  scores
 }
 
-medias <- vapply(pkgs, function(pkg) {
-  tryCatch({
-    cov <- covr::package_coverage(path = pkg, quiet = FALSE)
-    as.numeric(covr::percent_coverage(cov))
-  }, error = function(e) {
-    message(pkg, ": ", conditionMessage(e))
-    NA_real_
-  })
-}, numeric(1))
-
-names(medias) <- pkgs
-
-cat("Cobertura por paquete (%):\n")
-print(round(medias, 2))
-
-if (any(!is.finite(medias))) {
-  stop("No se pudo medir la cobertura de: ",
-       paste(names(medias)[!is.finite(medias)], collapse = ", "), call. = FALSE)
-}
-promedio <- mean(medias)
-cat(sprintf("Cobertura promedio: %.2f%%\n", promedio))
-
-if (any(medias < min_cov)) {
-  bajos <- names(medias)[medias < min_cov]
-  stop(
-    sprintf(
-      "Cobertura por debajo del umbral %.2f%% en: %s",
-      min_cov,
-      paste(bajos, collapse = ", ")
-    ),
-    call. = FALSE
-  )
-}
-
-baseline_file <- Sys.getenv("BASELINE_COVERAGE_FILE", unset = "")
-if (nzchar(baseline_file) && file.exists(baseline_file)) {
-  baseline <- as.numeric(readLines(baseline_file, warn = FALSE)[1])
-  if (!is.na(baseline)) {
-    cat(sprintf("Cobertura baseline PR: %.2f%%\n", baseline))
-    if (promedio + 1e-8 < baseline) {
-      stop(
-        sprintf(
-          "La cobertura promedio bajó de %.2f%% a %.2f%%.",
-          baseline,
-          promedio
-        ),
-        call. = FALSE
-      )
-    }
+scores <- measure(".", pkgs)
+minimum <- setNames(rep(target, length(pkgs)), pkgs)
+base <- Sys.getenv("COVERAGE_BASE")
+if (nzchar(base)) {
+  if (!dir.exists(base)) stop("No se encontró la base de la PR")
+  compare <- pkgs
+  # En la base de la PR 144, las 25 pruebas fallidas impiden medir Shiny.
+  # La rama propuesta siempre debe pasar todas las pruebas y el mínimo del 75 %.
+  if (identical(Sys.getenv("COVERAGE_BASE_SHA"), "c08a9bd0354271270a8c9c9746b056dca3251236")) {
+    message("Base c08a9bd: sin medición previa para racafeShiny.")
+    compare <- setdiff(compare, "racafeShiny")
   }
+  if (length(compare)) minimum[compare] <- pmax(target, measure(base, compare))
 }
-
-cat("Quality gate de cobertura superado.\n")
+report <- data.frame(paquete = pkgs, cobertura = scores, minimo = minimum,
+                     margen = scores - minimum)
+print(report, row.names = FALSE)
+summary_file <- Sys.getenv("GITHUB_STEP_SUMMARY")
+if (nzchar(summary_file)) {
+  cat(sprintf("### Cobertura de R (meta %.2f%%)", target),
+      "|Paquete|Cobertura|Mínimo exigido|Margen (pp)|", "|---|---:|---:|---:|",
+      sprintf("|%s|%.2f%%|%.2f%%|%.2f|", pkgs, scores, minimum, report$margen),
+      file = summary_file, sep = "\n", append = TRUE)
+}
+below <- scores + 1e-8 < minimum
+if (any(below)) stop("Cobertura insuficiente: ", paste(pkgs[below], collapse = ", "))
