@@ -2,18 +2,24 @@
 % Please edit documentation in R/02_git_utils.R
 \name{PushInicial}
 \alias{PushInicial}
-\title{Realizar el primer push forzado de un proyecto a GitHub}
+\title{Publicar por primera vez un proyecto sin historial Git}
 \usage{
-PushInicial(repo_github)
+PushInicial(repo_github, archivos = character(), confirmar = FALSE)
 }
 \arguments{
-\item{repo_github}{URL del repositorio remoto de GitHub.}
+\item{repo_github}{URL HTTPS o SSH de GitHub, sin credenciales.}
+
+\item{archivos}{Rutas relativas de archivos individuales revisados.}
+
+\item{confirmar}{Solo TRUE inicia la publicacion.}
 }
 \value{
-Invisiblemente, el codigo de estado retornado por \verb{git push}.
+Invisiblemente, el plan local o el entero cero si se publico.
 }
 \description{
-Reinicia la configuracion Git local del proyecto actual, descarga el
-\code{.gitignore} corporativo, crea el commit inicial y lo envia a la rama
-\code{main} del repositorio remoto indicado.
+Trabaja en el directorio actual. La vista previa no modifica archivos ni
+conecta con GitHub. No admite proyectos dentro de repositorios existentes.
+Para publicar se necesita Git 2.28 o posterior, identidad configurada y un
+repositorio de GitHub sin referencias. Si falla un paso se conserva el
+estado local para inspeccionarlo con Git.
 }

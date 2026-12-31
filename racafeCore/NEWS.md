@@ -2,6 +2,10 @@
 
 Este paquete sigue **Semantic Versioning (SemVer)**: `MAJOR.MINOR.PATCH`.
 
+## 2.0.0
+
+- Cambio incompatible de seguridad. `PushInicial(url)` solo muestra una vista previa. Para publicar, indique `archivos` y `confirmar = TRUE` desde una carpeta nueva y use un remoto vacío. Los repositorios existentes se administran con Git.
+
 ## 1.2.0 - 2026-12-30
 
 ### Added

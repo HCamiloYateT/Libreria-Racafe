@@ -1,92 +1,78 @@
-# ============================================================
-# Seccion 02 — Utilidades Git
-# Inicializacion y publicacion inicial de proyectos
-# ============================================================
-
-#' Realizar el primer push forzado de un proyecto a GitHub
+#' Publicar por primera vez un proyecto sin historial Git
 #'
-#' Reinicia la configuracion Git local del proyecto actual, descarga el
-#' `.gitignore` corporativo, crea el commit inicial y lo envia a la rama
-#' `main` del repositorio remoto indicado.
+#' Trabaja en el directorio actual. La vista previa no modifica archivos ni
+#' conecta con GitHub. No admite proyectos dentro de repositorios existentes.
+#' Para publicar se necesita Git 2.28 o posterior, identidad configurada y un
+#' repositorio de GitHub sin referencias. Si falla un paso se conserva el
+#' estado local para inspeccionarlo con Git.
 #'
-#' @param repo_github URL del repositorio remoto de GitHub.
-#' @return Invisiblemente, el codigo de estado retornado por `git push`.
+#' @param repo_github URL HTTPS o SSH de GitHub, sin credenciales.
+#' @param archivos Rutas relativas de archivos individuales revisados.
+#' @param confirmar Solo TRUE inicia la publicacion.
+#' @return Invisiblemente, el plan local o el entero cero si se publico.
 #' @export
-PushInicial <- function(repo_github) {
-  if (!is.character(repo_github) || length(repo_github) != 1 || is.na(repo_github) || trimws(repo_github) == "") {
-    stop("`repo_github` debe ser un string no vacio de longitud 1.", call. = FALSE)
+PushInicial <- function(repo_github, archivos = character(), confirmar = FALSE) {
+  patron <- "^(https://github[.]com/|git@github[.]com:|ssh://git@github[.]com/)[A-Za-z0-9-]+/[A-Za-z0-9_][A-Za-z0-9._-]*$"
+  if (!is.character(repo_github) || length(repo_github) != 1L || is.na(repo_github) ||
+      !grepl(patron, repo_github)) {
+    stop("Use una URL de GitHub sin credenciales en repo_github.", call. = FALSE)
+  }
+  if (!is.logical(confirmar) || length(confirmar) != 1L || is.na(confirmar))
+    stop("confirmar debe ser TRUE o FALSE.", call. = FALSE)
+
+  raiz <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
+  ruta <- raiz
+  repeat {
+    marca <- file.path(ruta, ".git")
+    if (file.exists(marca) || isTRUE(nzchar(Sys.readlink(marca), keepNA = TRUE)) ||
+        (file.exists(file.path(ruta, "HEAD")) && dir.exists(file.path(ruta, "objects"))))
+      stop("Ya existe un repositorio Git en esta carpeta o en una superior.", call. = FALSE)
+    padre <- dirname(ruta)
+    if (identical(padre, ruta)) break
+    ruta <- padre
   }
 
-  if (requireNamespace("here", quietly = TRUE)) {
-    ruta_proyecto <- getExportedValue("here", "here")()
-  } else {
-    ruta_proyecto <- getwd()
+  if (!is.character(archivos) || anyNA(archivos) ||
+      any(grepl("(^/|[[:cntrl:]:\\\\]|//|/$|(^|/)([.][.]?|[.]git)(/|$))", archivos, ignore.case = TRUE)))
+    stop("Use rutas relativas de archivos individuales.", call. = FALSE)
+  if (any(grepl("(^|/)([.]ssh/|[.]Renviron$|[.]env([.]|$)|id_(rsa|ed25519)$)|[.](pem|key)$",
+                archivos, ignore.case = TRUE)))
+    stop("No incluya archivos de credenciales.", call. = FALSE)
+  archivos <- unique(unname(archivos))
+  for (archivo in archivos) {
+    if (!utils::file_test("-f", archivo) || !identical(normalizePath(archivo, winslash = "/"),
+                                                file.path(raiz, archivo)))
+      stop("Archivo inexistente, directorio o enlace: ", archivo, call. = FALSE)
   }
-  gitignore_url <- "https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main/git/.gitignore"
-  setwd(ruta_proyecto)
-
-  message("Proyecto actual: ", getwd())
-
-  top_git <- tryCatch(
-    suppressWarnings(system2(
-      "git",
-      c("rev-parse", "--show-toplevel"),
-      stdout = TRUE,
-      stderr = FALSE
-    )),
-    error = function(e) NULL
-  )
-
-  if (!is.null(top_git) && length(top_git) > 0) {
-    top_git <- top_git[1]
-
-    if (normalizePath(top_git, mustWork = FALSE) != normalizePath(getwd(), mustWork = FALSE)) {
-      unlink(file.path(top_git, ".git"), recursive = TRUE, force = TRUE)
-      message("Git anterior eliminado: ", top_git)
-    }
+  plan <- list(directorio = raiz, destino = repo_github, rama = "main", archivos = archivos)
+  if (!confirmar) {
+    print(plan)
+    return(invisible(plan))
   }
-
-  if (dir.exists(".git")) {
-    unlink(".git", recursive = TRUE, force = TRUE)
-    message("Repositorio Git local reiniciado")
+  if (!length(archivos)) stop("Seleccione archivos antes de confirmar.", call. = FALSE)
+  if (any(nzchar(Sys.getenv(c("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
+                              "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY")))))
+    stop("Quite las variables Git que redirigen el proyecto.", call. = FALSE)
+  git <- Sys.which("git")
+  if (!nzchar(git)) stop("Instale Git 2.28 o posterior.", call. = FALSE)
+  ejecutar <- function(paso, ...) {
+    args <- c("--literal-pathspecs", paso, ...)
+    salida <- suppressWarnings(system2(git, shQuote(args), stdout = TRUE, stderr = TRUE))
+    if (!is.null(attr(salida, "status")))
+      stop("Fallo en git ", paso, ". Revise el estado local y el acceso al remoto.", call. = FALSE)
+    salida
   }
 
-  system2("git", "init")
-  Sys.chmod(path.expand("~/.ssh"), "700")
-
-  llave_ssh <- path.expand("~/.ssh/id_ed25519")
-  if (file.exists(llave_ssh)) {
-    Sys.chmod(llave_ssh, "600")
-  }
-
-  remotos <- tryCatch(
-    system2("git", "remote", stdout = TRUE),
-    error = function(e) character(0)
-  )
-
-  if ("origin" %in% remotos) {
-    system2("git", c("remote", "set-url", "origin", repo_github))
-  } else {
-    system2("git", c("remote", "add", "origin", repo_github))
-  }
-
-  download.file(gitignore_url, ".gitignore", quiet = TRUE)
-  message("Gitignore descargado")
-
-  system2("git", "status")
-  system2("git", c("add", "."))
-
-  estado_commit <- system2("git", c("commit", "-m", "Primer commit"))
-  if (estado_commit != 0) {
-    message(
-      "No se genero commit nuevo. ",
-      "Puede que no existan cambios."
-    )
-  }
-
-  system2("git", c("branch", "-M", "main"))
-  estado_push <- system2("git", c("push", "-u", "origin", "main", "--force"))
-  message("Proyecto subido correctamente")
-
-  invisible(estado_push)
+  if (length(ejecutar("ls-remote", "--quiet", repo_github)))
+    stop("El remoto debe estar vacio.", call. = FALSE)
+  # Reservar .git sin reutilizar un directorio creado por otro proceso.
+  if (!dir.create(file.path(raiz, ".git"), showWarnings = FALSE))
+    stop("No se pudo crear un directorio Git nuevo.", call. = FALSE)
+  ejecutar("init", "--initial-branch=main")
+  ejecutar("add", "--", archivos)
+  ejecutar("commit", "-m", "Primer commit")
+  ejecutar("remote", "add", "origin", repo_github)
+  ejecutar("push", "--set-upstream", "origin", "HEAD:refs/heads/main")
+  message("Proyecto publicado en main.")
+  invisible(0L)
 }
