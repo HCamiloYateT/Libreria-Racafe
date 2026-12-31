@@ -1,3 +1,8 @@
+# 0.10.1 — Ayudas más discretas
+
+- El icono de `racafeHint()` y `racafeMethodology()` mide lo mismo que la letra que acompaña.
+- `racafeMethodology()` se cierra también con un clic por fuera.
+
 # 0.10.0 — Ayudas contextuales
 
 - Añade `racafeHint()`, botón rojo que explica un control al pasar el cursor o recibir el foco.

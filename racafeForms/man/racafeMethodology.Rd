@@ -11,7 +11,7 @@
 \item{align}{Lado hacia el que se abre el panel; use \code{"left"} cerca del borde derecho de la página.}
 }
 \description{Icono que abre y cierra un panel con la metodología de una sección.}
-\details{Usa details nativo: no registra listeners globales. En pantallas angostas el panel ocupa todo el ancho.}
+\details{Usa details nativo y un solo listener por página para el clic por fuera. En pantallas angostas el panel ocupa todo el ancho.}
 \value{Componente HTML con dependencia corporativa.}
 \examples{
 racafeMethodology(racafeNoticeList(c("Cumplimiento = real / presupuesto.", "Brecha = real - presupuesto.")))
