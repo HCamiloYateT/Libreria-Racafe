@@ -26,7 +26,7 @@ racafeCore::LimpiarNombres(c("Zona comercial", "Fecha de compra"))
 
 ### Actualizar en desarrollo
 
-Con `remotes` y `jsonlite` instalados, `racafeCore::ActualizarPaquetes(instalar = FALSE)` consulta GitHub y muestra el plan. Sin argumentos instala los paquetes pendientes de `main`, incluido el repositorio externo `racafeModulos`. Revise los resultados por paquete. Una instalación local sin `RemoteSha` puede marcarse para reinstalación. Para producción use la revisión aprobada de la guía de instalación.
+Con `remotes` y `jsonlite` instalados, `racafeCore::ActualizarPaquetes(instalar = FALSE)` consulta GitHub y muestra el plan. Sin argumentos instala los paquetes pendientes de `main` en la librería compartida (`/opt/R/library/4.5` en R 4.5; se cambia con `lib`), incluido el repositorio externo `racafeModulos`. Revise los resultados por paquete. Una instalación local sin `RemoteSha` puede marcarse para reinstalación. Para producción use la revisión aprobada de la guía de instalación.
 
 ### Primer envío a GitHub
 
