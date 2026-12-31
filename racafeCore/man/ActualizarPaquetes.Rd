@@ -4,10 +4,13 @@
 \alias{ActualizarPaquetes}
 \title{Actualizar los paquetes Racafé que cambiaron en GitHub}
 \usage{
-ActualizarPaquetes(instalar = TRUE)
+ActualizarPaquetes(instalar = TRUE, lib = .lib_compartida())
 }
 \arguments{
 \item{instalar}{Lógico. Si es \code{FALSE}, muestra qué se instalaría sin instalar nada.}
+
+\item{lib}{Carpeta donde se instala. Por defecto, la librería compartida de la versión
+de R en uso: \verb{/opt/R/library/4.5} en R 4.5.}
 }
 \value{
 Invisiblemente, un \code{data.frame} con una fila por paquete y las columnas
@@ -19,13 +22,18 @@ Compara cada paquete instalado con la rama \code{main} de su repositorio e insta
 solo los que faltan o tienen cambios. Cubre los paquetes de Libreria-Racafe y
 \code{racafeModulos}. Los cambios en pruebas, \verb{docs/} o \code{README.md} no provocan una
 reinstalación.
+
+Instala siempre en \code{lib}, sin importar el orden de \code{.libPaths()}, y comprueba el
+resultado en esa misma carpeta.
 }
 \details{
 Requiere los paquetes \code{remotes} y \code{jsonlite}, y la variable de entorno
 \code{GITHUB_PAT} si algún repositorio es privado. Un fallo no detiene los demás
 paquetes: se informa con una advertencia y se reintenta en la siguiente
 ejecución. Conviene usarla en una sesión nueva y reiniciar R al terminar,
-porque los paquetes ya cargados conservan la versión anterior.
+porque los paquetes ya cargados conservan la versión anterior. Se detiene antes de
+instalar si el usuario no puede escribir en \code{lib}, y advierte si R carga primero otra
+copia de un paquete, por ejemplo la de la librería personal; no la borra.
 }
 \examples{
 \dontrun{

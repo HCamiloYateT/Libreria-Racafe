@@ -2,6 +2,11 @@
 
 Este paquete sigue **Semantic Versioning (SemVer)**: `MAJOR.MINOR.PATCH`.
 
+## 2.0.1
+
+- `ActualizarPaquetes()` instala siempre en la librería compartida (`/opt/R/library/4.5` en R 4.5) y comprueba allí el resultado. Antes instalaba en la primera carpeta de `.libPaths()` pero leía el commit de la copia cargada, y marcaba «Error» paquetes que sí se habían instalado.
+- Se detiene si falta permiso de escritura y advierte si otra copia, como la personal, se carga antes que la compartida.
+
 ## 2.0.0
 
 - Cambio incompatible de seguridad. `PushInicial(url)` solo muestra una vista previa. Para publicar, indique `archivos` y `confirmar = TRUE` desde una carpeta nueva y use un remoto vacío. Los repositorios existentes se administran con Git.

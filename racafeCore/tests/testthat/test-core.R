@@ -297,8 +297,8 @@ test_that("simular actualizaciones no instala y una segunda ejecución es idempo
   }
   local_mocked_bindings(
     .gh_consultar = consulta,
-    .pq_commit = function(paquete) if (actual) "nuevo" else "anterior",
-    .pq_version = function(paquete) if (actual) "2" else "1"
+    .pq_commit = function(paquete, lib) if (actual) "nuevo" else "anterior",
+    .pq_version = function(paquete, lib) if (actual) "2" else "1"
   )
   local_mocked_bindings(install_github = function(repo, subdir, ref, ...) {
     llamadas <<- llamadas + 1L
@@ -306,12 +306,12 @@ test_that("simular actualizaciones no instala y una segunda ejecución es idempo
     expect_identical(ref, "nuevo")
     actual <<- TRUE
   }, .package = "remotes")
-  invisible(capture.output(plan <- ActualizarPaquetes(FALSE)))
+  invisible(capture.output(plan <- ActualizarPaquetes(FALSE, lib = .libPaths()[1])))
   expect_identical(llamadas, 0L)
   expect_equal(plan$Paquete[plan$Estado == "Pendiente"], "racafeGraph")
-  invisible(capture.output(informe <- ActualizarPaquetes()))
+  invisible(capture.output(informe <- ActualizarPaquetes(lib = .libPaths()[1])))
   expect_identical(informe$Estado[informe$Paquete == "racafeGraph"], "Instalado")
-  invisible(capture.output(repetido <- ActualizarPaquetes()))
+  invisible(capture.output(repetido <- ActualizarPaquetes(lib = .libPaths()[1])))
   expect_false(any(repetido$Estado %in% c("Pendiente", "Instalado", "Error")))
   expect_identical(llamadas, 1L)
 })
@@ -346,12 +346,35 @@ test_that("un módulo sin historial remoto y una instalación fallida se disting
   local_mocked_bindings(
     .gh_consultar = function(repo, ruta) list(sha = "actual"),
     .gh_archivos = function(repo, commit) character(),
-    .pq_commit = function(paquete) if (paquete != "racafeModulos") "actual",
-    .pq_version = function(paquete) if (paquete == "racafeModulos") NA_character_ else "1"
+    .pq_commit = function(paquete, lib) if (paquete != "racafeModulos") "actual",
+    .pq_version = function(paquete, lib) if (paquete == "racafeModulos") NA_character_ else "1"
   )
   local_mocked_bindings(install_github = function(...) stop("fallo simulado"), .package = "remotes")
-  expect_warning(invisible(capture.output(resultado <- ActualizarPaquetes())), "fallo simulado")
+  expect_warning(invisible(capture.output(resultado <- ActualizarPaquetes(lib = .libPaths()[1]))), "fallo simulado")
   expect_equal(resultado$Paquete[resultado$Estado == "Error"], "racafeModulos")
+})
+
+test_that("instala y comprueba en la librería indicada aunque R use otra copia", {
+  lib <- withr::local_tempdir()
+  personal <- withr::local_tempdir()
+  escribir <- function(ruta, sha) {
+    dir.create(file.path(ruta, "racafeGraph"), showWarnings = FALSE)
+    write.dcf(data.frame(Package = "racafeGraph", Version = "9.9.9", RemoteSha = sha,
+                         Built = paste0("R ", getRversion(), "; ; 2026-01-01; unix")),
+              file.path(ruta, "racafeGraph", "DESCRIPTION"))
+  }
+  escribir(personal, "viejo")
+  withr::local_libpaths(personal, action = "prefix")
+  antes <- .libPaths()
+  local_mocked_bindings(.REPOS = c(racafeGraph = "HCamiloYateT/Libreria-Racafe"),
+                        .gh_consultar = function(repo, ruta) list(sha = "actual"),
+                        .gh_archivos = function(repo, commit) character())
+  local_mocked_bindings(install_github = function(...) escribir(.libPaths()[1], "actual"), .package = "remotes")
+  expect_warning(invisible(capture.output(resultado <- ActualizarPaquetes(lib = lib))), "R carga estas copias")
+  expect_identical(resultado$Estado, "Instalado")
+  expect_true(file.exists(file.path(lib, "racafeGraph", "DESCRIPTION")))
+  expect_identical(.libPaths(), antes)
+  expect_error(ActualizarPaquetes(lib = file.path(lib, "no-existe")), "No existe la librer")
 })
 
 test_that("los cruces validan claves y conservan las filas del lado solicitado", {
