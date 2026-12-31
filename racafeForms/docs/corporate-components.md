@@ -112,65 +112,6 @@ Rscript tests/test-build-styles.R
 Rscript racafeForms/tools/sync_shared.R /ruta/Compartido
 ```
 
-## Archivos por repositorio
-
-### Libreria-Racafe
-
-```text
-racafeForms/DESCRIPTION
-racafeForms/NAMESPACE
-racafeForms/NEWS.md
-racafeForms/R/01_layout.R
-racafeForms/R/11_validation.R
-racafeForms/R/13_summaries.R
-racafeForms/R/gallery.R
-racafeForms/README.md
-racafeForms/docs/corporate-components.md
-racafeForms/inst/gallery-assets/README.md
-racafeForms/inst/gallery-assets/Styles/components.css
-racafeForms/inst/gallery-assets/Styles/racafe-controls.css
-racafeForms/inst/gallery-assets/Styles/tokens.css
-racafeForms/inst/www/racafe-controls.css
-racafeForms/inst/www/racafe-forms.css
-racafeForms/inst/www/racafe-forms.js
-racafeForms/man/racafeConfirmation.Rd
-racafeForms/man/racafeFormValidation.Rd
-racafeForms/man/racafeMoneyTotal.Rd
-racafeForms/man/racafeNoticeList.Rd
-racafeForms/man/racafeResetValidation.Rd
-racafeForms/man/racafeStack.Rd
-racafeForms/man/racafeSummaryTable.Rd
-racafeForms/man/racafeValidateForm.Rd
-racafeForms/tests/browser/test-corporate-workflow.cjs
-racafeForms/tests/browser/test-gallery.cjs
-racafeForms/tests/testthat/test-corporate-components.R
-racafeForms/tools/sync_shared.R
-```
-
-### racafeModulos
-
-```text
-NEWS.md
-R/ListaDesplegableAgregable.R
-README.md
-man/ListaDesplegableAgregable.Rd
-tests/testthat/test-lista-agregable.R
-```
-
-### Compartido
-
-```text
-Styles/README.md
-Styles/components.css
-Styles/racafe-controls.css
-Styles/style.css
-Styles/tokens.css
-tests/browser/test-styles.cjs
-tests/styles-regression/app.R
-tests/test-build-styles.R
-utils/build_styles.R
-```
-
 ## Pruebas ejecutables
 
 `racafeFormsGallery()` contiene 66 ejemplos, incluidos los seis exports nuevos. Su controlbar
@@ -195,18 +136,3 @@ También se conservan las pruebas responsive-rows.cjs y test-modal-controlbar.cj
 los anchos del contenedor, densidades, ventanas, binding, tamaños de modal antes de apertura,
 selectores simples/múltiples, portales y cierre nativo. La suite de Compartido compara navegación
 con el CSS anterior y comprueba la inclusión directa mediante includeCSS.
-
-## Resultado de validación local
-
-- racafeForms: 1.086 comprobaciones testthat; R CMD check sin errores, advertencias ni notas.
-- racafeModulos: 63 comprobaciones testthat; R CMD check sin errores y con cuatro advertencias
-  y una nota preexistentes (LICENSE, Unicode del código anterior, library/require y documentación heredada).
-- Compartido: 28 comprobaciones de construcción; salida determinista y --check correcto.
-- Navegador: 4.766 comprobaciones de columnas, 250 de galería, 58 de modal/controlbar,
-  69 de CSS/bs4Dash y 26 del flujo de resúmenes/validación/agregable, incluida fijación nativa.
-- Sidebar de Compartido idéntico píxel a píxel a la referencia; reglas anteriores preservadas en orden.
-- Copias de racafe-controls.css idénticas byte a byte a su fuente canónica.
-
-Entorno validado: R 4.5.0, Shiny 1.10.0, bs4Dash 2.3.5, shinyWidgets 0.9.1 y Chromium.
-R CMD check se ejecutó con --no-manual, --no-build-vignettes y _R_CHECK_FORCE_SUGGESTS_=false.
-No se realizaron despliegues, instalaciones productivas ni publicaciones.

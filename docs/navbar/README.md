@@ -1,6 +1,6 @@
 # Listas, detalle y loaders corporativos
 
-## Auditoría y compatibilidad
+## Componentes y compatibilidad
 
 | Base existente | Resultado | Compatibilidad |
 | --- | --- | --- |
@@ -20,21 +20,7 @@ No se necesitan IDs globales ni estilos dentro de `rightUi`.
 
 ## Instalación coordinada
 
-Instalar primero las dos subcarpetas de esta librería y después el módulo. Mientras se revisan los PR,
-utilizar `ref = "codex/navbar-components"`; tras integrarlos puede omitirse `ref`.
-
-```r
-install.packages("remotes")
-remotes::install_github("HCamiloYateT/Libreria-Racafe", subdir = "racafeShiny", ref = "codex/navbar-components")
-remotes::install_github("HCamiloYateT/Libreria-Racafe", subdir = "racafeForms", ref = "codex/navbar-components")
-remotes::install_github("HCamiloYateT/racafeModulos", ref = "codex/navbar-components")
-racafeModulos::DemoMenuHeader(corporate = TRUE)
-racafeForms::racafeFormsGallery()
-```
-
-Versiones: racafeShiny 1.3.0, racafeForms 0.7.0, racafeModulos 0.2.0. Nuevos imports explícitos de
-racafeShiny: jsonlite y tidyselect. La galería utiliza later (Suggests en racafeModulos).
-No se añaden librerías JavaScript externas ni conexiones a bases de datos.
+Siga la [instalación general](../../README.md#instalación) para racafeForms y racafeShiny con sus dependencias. Para el menú instale también [racafeModulos](https://github.com/HCamiloYateT/racafeModulos) y ejecute `racafeModulos::DemoMenuHeader(corporate = TRUE)`. Consulte la [integración en CRM](CRM_INTEGRATION.md).
 
 ## Uso de listas y selección
 
@@ -111,5 +97,3 @@ Ejecutar cada paquete en un proceso R separado. La prueba Playwright está en
 `racafeModulos/tests/browser/test-navbar-components.cjs`; iniciar la galería y establecer
 `RACAFE_NAVBAR_URL`, `CHROMIUM_PATH` y NODE_PATH para Playwright. La regresión de la galería de formularios
 está en `racafeForms/tests/browser/test-gallery.cjs` con `RACAFE_TEST_URL`.
-
-Resultados de esta implementación y limitaciones: [VALIDATION.md](VALIDATION.md).
