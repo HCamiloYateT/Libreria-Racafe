@@ -155,28 +155,10 @@ logos y ASSETS_VERSION. No se distribuye el CSS general de aplicaciones. README 
 la procedencia y cómo sincronizarlos. No se duplica lógica de reset, portapapeles o tarjetas
 con nuevos scripts en la galería.
 
-## Referencia IndFormularioUI
-
-No se encontró la implementación de IndFormularioUI ni ind_picker/crm_picker en las copias
-de los repositorios de referencia. La [propuesta de adaptación](ind-formulario-proposal.md)
-explica la sustitución sin inventar IDs ni alterar negocio. Requiere revisar el código real
-antes de aplicar cambios. No se han editado aplicaciones productivas.
-
-## Archivos y validación
-
-Libreria-Racafe: R/gallery.R, R/00_shared_assets.R, R/00_utils.R, R/01_layout.R,
-R/02_inputs.R, R/04_updates.R, inst/www/racafe-forms.css y .js, la aplicación en
-inst/examples/racafeFormsGallery, inst/gallery-assets, tests/testthat/test-gallery.R,
-tests/browser/test-gallery.cjs, DESCRIPTION, NAMESPACE, man, README, NEWS y estas guías.
-Compartido: Styles/style.css, tokens.css, components.css y README. PlantillaBs4Dash:
-ambos módulos demo, ambos global.R y README. racafeModulos se revisó sin cambios necesarios.
-
-Para validar con dependencias de desarrollo instaladas:
+## Pruebas de la galería
 
 ```sh
 Rscript -e 'testthat::test_local("racafeForms")'
-R CMD build --no-build-vignettes racafeForms
-_R_CHECK_FORCE_SUGGESTS_=false R CMD check --no-manual racafeForms_0.5.0.tar.gz
 Rscript -e 'shiny::runApp(racafeForms::racafeFormsGallery(), port=4002)'
 RACAFE_TEST_URL=http://127.0.0.1:4002 node racafeForms/tests/browser/test-gallery.cjs
 ```
@@ -185,22 +167,6 @@ La prueba usa Playwright con Chromium; admite CHROMIUM_PATH, NODE_PATH y CI=1. C
 categorías, ayuda, configuración, copia, valores, selectores, habilitación dinámica,
 confirmaciones, reset, descarga, móvil y ausencia de recursos externos/errores JavaScript.
 Las pruebas de negocio de las aplicaciones consumidoras siguen siendo necesarias.
-
-Resultados de la revisión (3 de noviembre de 2026):
-
-| Validación | Resultado |
-| --- | --- |
-| testthat completo | 819 comprobaciones; sin fallos, avisos ni omisiones |
-| R CMD check, sin manual PDF | OK |
-| Galería, 59 ejemplos | 197 comprobaciones en Chromium |
-| Regresión de formularios estandarizados | 43 comprobaciones |
-| Regresión de componentes corporativos | 74 comprobaciones |
-| PlantillaBs4Dash, R / navegador | 56 / 60 comprobaciones |
-| Ayuda instalada | 58 funciones públicas documentadas |
-| Recursos incluidos | Idénticos a los archivos canónicos de Compartido |
-
-Las comprobaciones de navegador no sustituyen pruebas en otros motores. No se ejecutó
-persistencia empresarial ni se modificaron permisos o reglas de negocio productivas.
 
 ## Actualización de validación y listas agregables
 

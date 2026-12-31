@@ -68,25 +68,3 @@ muestra instrucciones y permite seguir usando el resto de la galería.
 
 La política completa del catálogo, sus IDs y las reglas de duplicados se documentan en
 HCamiloYateT/racafeModulos, docs/lista-agregable.md. El módulo no modifica persistencia.
-
-## Archivos de esta ampliación
-
-En racafeForms: R/00_utils.R, R/01_layout.R, R/02_inputs.R, R/11_validation.R, R/gallery.R,
-inst/www/racafe-forms.css y .js, DESCRIPTION, man, README, NEWS, esta guía y pruebas de
-validación/galería. Los tests anteriores se actualizan para la nueva política sin alertas.
-En racafeModulos: R/ListaDesplegableAgregable.R, DESCRIPTION, documentación, demo y pruebas.
-Compartido se revisa sin cambios: los nuevos estilos se limitan a clases rf- del paquete.
-
-## Validaciones ejecutadas
-
-- racafeForms: 843 comprobaciones testthat; R CMD check --no-manual con estado OK.
-- racafeModulos: 56 comprobaciones testthat; 44 comprobaciones de integración en Chromium.
-- Galería: 200 comprobaciones; formularios: 43; modos heredados y zonas horarias: 11.
-- Los navegadores comprueban selección simple/múltiple, mayúsculas, Todos sin acción,
-  incorporación única, captura limpia, notificación, alineación con errores y namespaces anidados.
-- racafeModulos conserva cuatro advertencias y una nota de R CMD check presentes también
-  en main: LICENSE, caracteres no ASCII, dependencias/llamadas heredadas y documentación
-  de otros componentes; la nota corresponde al formato histórico de NEWS. Sus pruebas pasan.
-
-La comparación con main se ejecutó por separado sobre una copia de origin/main. Estas
-advertencias no se ocultan ni se corrigen alterando módulos ajenos a esta solicitud.

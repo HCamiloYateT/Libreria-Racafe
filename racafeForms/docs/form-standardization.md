@@ -176,34 +176,13 @@ El controlbar reduce espacios y evita desbordar pantallas estrechas. Todo CSS nu
 a componentes del paquete y reutiliza variables corporativas; las aplicaciones no necesitan
 copiar CSS ni depender de una ruta fija a Compartido.
 
-## Archivos de la entrega
-
-En Libreria-Racafe, bajo `racafeForms/`:
-
-- `R/00_utils.R`, `01_layout.R`, `02_inputs.R`, `03_buttons_alerts.R`, `05_panels_cards.R`:
-  metadatos, encabezados, grupos, estados y compatibilidad de controles existentes.
-- `R/11_validation.R`, `R/12_datetime_download.R`: seis funciones públicas nuevas y helpers.
-- `inst/www/racafe-forms.css` y `.js`: estilos, accesibilidad, errores y protocolo de descargas.
-- `inst/examples/standardized-forms.R`: demostración autocontenida.
-- `NAMESPACE`, `man/*.Rd`: exportaciones y ayuda de RStudio generadas con roxygen2.
-- `tests/testthat/test-form-validation.R`, `tests/browser/test-standardized-forms.cjs`
-  y `tests/browser/test-validation-modes.cjs`:
-  regresiones de servidor y navegador.
-- `README.md`, `NEWS.md` y esta guía: instalación, cambios y migración.
-
-En PlantillaBs4Dash: `APP/global.R`, `APP_SINGLE/global.R`, ambos
-`misc/modules/demo.R` y `README.md`. Los módulos reutilizan el esquema, validan Consultar y
-Guardar, integran el footer y descargan CSV con valores numéricos. La carga comprueba que
-estén disponibles las APIs de esta revisión. Sin cambios en Compartido o aplicaciones CRM.
-
 ## Validación reproducible
 
 Desde Libreria-Racafe, con dependencias instaladas:
 
 ```sh
 Rscript -e 'devtools::test("racafeForms")'
-R CMD build --no-build-vignettes racafeForms
-_R_CHECK_FORCE_SUGGESTS_=false R CMD check --no-manual racafeForms_0.5.0.tar.gz
+Rscript -e 'rcmdcheck::rcmdcheck("racafeForms", args = "--no-manual", error_on = "warning")'
 ```
 
 Inicie la demo en un puerto conocido y ejecute Playwright:

@@ -134,11 +134,11 @@ Enviar y los cuatro atajos devuelven TRUE invisible al completar el transporte;
 no acreditan entrega al buzón ni registran firmas/consentimientos.
 }
 \description{
-Configuración R, firma, cuatro plantillas y logotipo incluidos en racafeMail.
+Configuración R, firma, seis plantillas y logotipo incluidos en racafeMail.
 Render y preview funcionan sin SMTP, carpetas externas ni descargas.
 }
 \details{
-Las cuatro plantillas requieren, respectivamente:
+Datos de las plantillas con atajo de envío, en orden:
 invitacion (nombre, enlace, vencimiento), otp (nombre, codigo, vigencia_minutos),
 notificacion (nombre, mensaje), confirmacion (nombre, detalle, fecha).
 Los valores se escapan en una pasada y solo la base inserta parciales internos.
